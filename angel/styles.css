@@ -159,3 +159,11 @@ body.angel-depth.consumer .nav{background:transparent}
     transform: none;
   }
 }
+
+/* The direct Angel concept uses an original gold signal mark and the shared family scenes. */
+.angel-wireless {
+  --accent: #ffab32;
+}
+.angel-wireless .depth-hero-copy .eyebrow {
+  color: #f5bc79;
+}
