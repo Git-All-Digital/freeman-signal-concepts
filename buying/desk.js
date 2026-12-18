@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),money=v=>'$'
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 4h14v17l-7-5-7 5z','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6','M3 5h7l2 3h9v12H3z','M3 18V6m6 12v-6m6 6V9m6 9V3']
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>',link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>',names=['Catalog','Compare','Suppliers','Documents','API & costs']
 let storage;try{storage=window.localStorage}catch{};const state=JSON.parse(storage?.getItem('fsPublicDesk1')||'{"saved":[],"records":{}}'),save=()=>storage?.setItem('fsPublicDesk1',JSON.stringify(state))
-const order=['IP-MX5','KG-V55','LTE-DR880UV','HP998','WT2','PO26601','GMRS-PRO','PREPPER 1','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
+const order=['IP-MX5','KG-V55','LTE-DR880UV','UNIWA F400','S380 US','BQ-H18 BM','TD-H9','K52S','AP200C','HP998','WT2','PO26601','GMRS-PRO','PREPPER 1','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
 const get=id=>rows.find(r=>r[11]===id)
 function rank(id){
  const index=order.indexOf(get(id)[1])
@@ -17,30 +17,35 @@ function toggle(s){state.saved=state.saved.includes(s)?state.saved.filter(v=>v!=
 function priceLabel(r){return additions[r[1]]?.basis || (r[7]!=null?'1 + freight':'Retail')}
 function priceAt(r,i){
  const q=quoteFor(r)
- return q ? q[tierKeys[i]] : i===0?r[7]??r[5]:r[7+i]
+ return q ? (expired(q,tierKeys[i])?null:q[tierKeys[i]]) : i===0?r[7]??r[5]:r[7+i]
 }
 function factoryStatus(q){
- return `<div class="quoteHead"><b>GPS factory quote</b><span>${q.date||'Awaiting reply'}</span></div>
- <div class="software"><span>Our repeater software</span><strong>${q.software||'Pending'}</strong></div>`
+ const status=q.closed?'Closed evaluation':q.date?'Supplier reply':'Awaiting reply'
+ return `<div class="quoteHead"><b>${status}</b><span>${q.date||''}</span></div>
+ <div class="software"><span>Our GPS repeater app</span><strong>${q.software||(q.closed?'Unverified':'Pending')}</strong></div>`
 }
-function factoryPrices(r,q){
+function extrasFor(q){
+ const items=[q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?'Arrival '+q.delivery:'',q.moq?'MOQ '+q.moq:'',q.stock,q.condition,q.access,q.ptt]
+ return items.filter(Boolean).join(' · ')
+}
+function factoryPrices(r,q,detail=false){
  const cells=['Sample','100 each','500 each'].map((label,i)=>{
-  const p=priceAt(r,i)
-  return `<div><small>${label}</small>${p==null?'<span class=muted>Pending</span>':'<b>'+money(p)+'</b><small>'+tierBasis(q,i)+'</small>'}</div>`
+  const p=priceAt(r,i),k=tierKeys[i],until=q[k+'Expires']||q.expires
+  const note=detail&&p!=null?[q[k+'Date']?'Quoted '+q[k+'Date']:'',until?'Through '+until:''].filter(Boolean).join(' · '):''
+  return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':q.closed?'N/A':'Pending')+'</span>':'<b>'+money(p)+'</b><small>'+tierBasis(q,i)+'</small>'}${note?'<small>'+note+'</small>':''}</div>`
  })
- const extras=[q.setup!=null?'Setup '+money(q.setup):'',q.annual!=null?'Annual fee '+money(q.annual)+' per radio':'',q.leadDays!=null?q.leadDays+' days to ship':'',q.moq!=null?'MOQ '+q.moq:'',q.expires?'Valid through '+q.expires:'',q.condition,q.access].filter(Boolean)
- return `<section class="quote">${factoryStatus(q)}<div class="price">${cells.join('')}</div>
- ${extras.length?'<small>'+extras.join(' · ')+'</small>':''}</section>`
+ const extras=extrasFor(q)
+ return `<section class="quote${q.closed?' closed':''}">${factoryStatus(q)}<div class="price">${cells.join('')}</div>
+ ${extras?'<small>'+extras+'</small>':''}</section>`
 }
 function reference(r){
- const q=quoteFor(r)
- if(!q)return ''
  const amount=r[7]??r[5]
- return `<small class="ref">Listing reference · ${money(amount)} ${r[7]!=null?'incl. est. freight':'before freight'}${r[9]!=null?' · '+money(r[9])+' each at 500 before freight':''}</small>`
+ if(amount==null)return ''
+ return `<small class="ref">Listing reference · ${money(amount)} ${r[7]!=null?'incl. est. freight':'before freight'}${units(r)>1?' per set':''}${r[9]!=null?' · '+money(r[9])+' at 500 before freight':''}</small>`
 }
-function perRadio(r,i){const p=priceAt(r,i);return p==null?null:p/units(r)}
-function prices(r){
- if(quoteFor(r))return factoryPrices(r,quoteFor(r))+reference(r)
+function perRadio(r,i){const p=priceAt(r,i);return p==null?null:p/(quoteFor(r)?1:units(r))}
+function prices(r,detail=false){
+ if(quoteFor(r))return factoryPrices(r,quoteFor(r),detail)+reference(r)
  const cells=[priceLabel(r),'100 each','500 each'].map((label,i)=>{
    const p=priceAt(r,i)
    return `<div><small>${label}</small>${p==null?'<span class=muted>Pending</span>':'<b>'+money(p)+'</b>'}</div>`
@@ -50,6 +55,7 @@ function prices(r){
 function visuals(r,gallery=false){
  const item=additions[r[1]], id=r[11]
  if(item&&!item.photo){
+   if(item.profile)return `<span class="plate device"><span>${esc(item.maker)}</span><strong>${esc(r[1])}</strong><span>${esc(item.variant)}</span></span>`
    return r[1]==='PO26601'
      ? '<span class="plate clearance"><span>FCC GRANT</span><strong>2AN96PO26601</strong><span>GMRS &nbsp; / &nbsp; LTE</span></span>'
      : '<span class="plate nearby"><span>GPS DIRECTORY</span><strong>64</strong><span>NEARBY HAM REPEATERS</span></span>'
@@ -60,28 +66,33 @@ function visuals(r,gallery=false){
    return gallery?`<a target="_blank" rel="noopener noreferrer" href="${src}">${img}</a>`:img
  }).join('')
 }
+function lastEvidence(){return Object.values(factoryQuotes).map(q=>q.date).filter(Boolean).sort().at(-1)||'Awaiting replies'}
 function go(i){
  tab=i;nav()
- main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Listings · 18 Dec 2026 &nbsp; / &nbsp; USD</small></div>
+ const loc=new URL(location.href)
+ if(i===2)loc.searchParams.set('view','Suppliers')
+ else loc.searchParams.delete('view')
+ if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
+ main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=quote01" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=desk02" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  window.scrollTo(0,0)
 }
 function catalog(){
- main.innerHTML+=filters()+'<div class="summary"><small id="count" aria-live="polite"></small><small>Check freight terms for each quoted price.</small></div><div class="grid"></div>'
+ main.innerHTML+=filters()+'<div class="summary"><small id="count" aria-live="polite"></small><small id="statusCount"></small></div><div class="grid"></div>'
  for(const [k,v] of Object.entries(filterValues))$('#'+k).value=v
  if(choices.slice(6).some(([k])=>filterValues[k]&&(k!=='factory'||filterValues[k]!=='Tracked')))more($('.extra'),true)
  grid()
 }
 function card(r){
  const s=r[12], saved=state.saved.includes(s), item=additions[r[1]]
- return `<div class="card">
+ return `<div class="card${item?.profile?' supplierCard':''}">
   <button class="photo" aria-label="Review ${r[1]}" onclick="detail('${s}')">${visuals(r)}</button>
   <span class="tag">${cat(r)}</span>
   <button aria-label="Shortlist ${r[1]}" aria-pressed="${saved}" class="flag ${saved?'saved':''}" onclick="toggle('${s}')">${icon(1)}</button>
   <div class="info"><span class="cap">${r[1]==='LTE-DR880UV'?'Kydera · New Century':item?esc(item.maker):esc(short(r))}</span>
-  <h3>${r[1]}</h3><small>${esc(r[2])} · ${units(r)===2?'Per 2-pack':'Per radio'}</small>
+  <h3>${r[1]}</h3><small>${esc(r[2])} · ${units(r)===2?'Per 2-pack':quoteFor(r)?'Per radio':'Listing only'}</small>
   ${quoteFor(r)?prices(r)+coverage(r):coverage(r)+prices(r)}
   <footer>${link(r[13],item?.linkLabel||(item?'Product page':'Alibaba listing'))}<button class="dark" onclick="detail('${s}')">Details</button></footer></div></div>`
 }
@@ -91,9 +102,12 @@ function grid(){
  const byPrice=(a,b)=>(perRadio(a,n-1)??Infinity)-(perRadio(b,n-1)??Infinity)
  if(n)all.sort(byPrice)
  else all.sort((a,b)=>Number(b[2].includes('With GPS'))-Number(a[2].includes('With GPS')))
+ if(!n&&filterValues.factory&&filterValues.factory!=='Original three')all.sort((a,b)=>Number(!!quoteFor(a)?.closed)-Number(!!quoteFor(b)?.closed)||(quoteFor(b)?.date||'').localeCompare(quoteFor(a)?.date||''))
  const cards=ids.map(id=>all.find(r=>r[11]===id)).filter(Boolean)
  if(n)cards.sort(byPrice)
+ else if(filterValues.factory)cards.sort((a,b)=>all.indexOf(a)-all.indexOf(b))
  $('#count').textContent=`${cards.length} of ${ids.length} listings · ${all.length} matching option${all.length===1?'':'s'}`
+ $('#statusCount').textContent=cards.filter(r=>quoteFor(r)).length+' tracked · '+cards.filter(r=>tracking(r,'Priced')).length+' with current prices'
  const auto=filterValues.repeaters==='Auto GMRS'&&!rows.some(r=>bands(r).repeaters==='Auto GMRS')
  $('.grid').innerHTML=cards.map(card).join('')||`<article class="empty"><h3>${auto?'No verified automatic GMRS programming':'No matching radios'}</h3>
   <p>${auto?'The PREPPER 1 loads amateur repeaters. The GMRS-PRO uses a phone to program nearby repeaters.':'Try a broader range or include optional features. Unknown capabilities are excluded from positive matches.'}</p>
@@ -107,10 +121,10 @@ function detail(s){
  const choice=options.length>1?`<select aria-label="Variant" onchange="detail(this.value)">${options.map(x=>`<option value="${x[12]}" ${s===x[12]?'selected':''}>${esc(x[2])}</option>`).join('')}</select>`:esc(r[2])
  dlg.innerHTML=`<div class="line"><span class="cap">${cat(r)}${item?'':' / SKU '+s}</span><button onclick="dlg.close()">Close</button></div>
  <h2>${esc(r[1])}</h2>${esc(r[0])}
- <div class="gallery">${visuals(r,true)}</div>
+ <div class="gallery">${item?.profile?'':visuals(r,true)}</div>
  ${coverage(r,true)}<p>${esc(r[14])}</p>
- ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r)}
- <small>${quoteFor(r)?'Factory prices apply to the GPS configuration. Listing references may cover different equipment.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
+ ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r,true)}
+ <small>${quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
  <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${r[15]?link(r[15],'Seller video'):''}
@@ -131,7 +145,7 @@ function detail(s){
 }
 dlg.onclose=()=>{if(tab===1)go(1)}
 function compare(){
- main.innerHTML+=`<p>Bookmark a variant to compare it. Prices here are per radio, including the BQ-889 pair. Tracked models use factory quotes only. Check the terms below each amount.</p>
+ main.innerHTML+=`<p>Bookmark a variant to compare it. Prices here are per radio, including the BQ-889 pair. Tracked models use supplier quotes only. Check the terms below each amount.</p>
  <div class="tools"><button class="dark" onclick="go(0)">Browse catalog</button><button onclick="backup()">Export buying records</button><button onclick="print()">Print</button></div>
  <article class="scroll"><table><tr><th>Product</th><th>Features</th><th>Stage</th><th>Sample</th><th>100</th><th>500</th><th>Checks</th></tr>
  ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r)):''}</td><td>${esc(rec(r).stage)}</td>
@@ -154,7 +168,7 @@ function calculator(){
  function prefill(){
    const selected=bySku($('#sku').value),tier=1+$('#qty').selectedIndex
    const q=quoteFor(selected), value=perRadio(selected,tier)
-   $('#basis').textContent=q?(value==null?'Waiting for a factory quote.':'Basis · '+tierBasis(q,tier)+'. Enter only costs excluded from this price.'):'Listing price before freight and duty.'
+   $('#basis').textContent=q?(value==null?'No current supplier price for this tier.':'Basis · '+tierBasis(q,tier)+'. Enter only costs excluded from this price.'):'Listing price before freight and duty.'
    $('#fees').value=''
    $('#goods').value=value==null?'':money(value).slice(1)
    compute()
@@ -169,13 +183,21 @@ function compute(){
   v===''?money(b)+' per radio · Landed cost pending':
   money(c)+' estimated landed per radio'+(p>0?' · '+money(p-c)+' gross profit · '+((p-c)/p*100).toFixed(1)+'% margin':'')
 }
+function summaryRows(){
+ const list=rows.filter(r=>quoteFor(r)).sort((a,b)=>Number(!!quoteFor(a).closed)-Number(!!quoteFor(b).closed)||(quoteFor(b).date||'').localeCompare(quoteFor(a).date||''))
+ return `<article class="scroll updates"><h3>Supplier updates</h3><p>Active conversations appear first. Prices are USD per radio unless marked as a batch. Select a model for terms, features and sources.</p>
+ <table><thead><tr><th>Model and supplier</th><th>Latest reply</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
+ ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}</small></td><td>${q.date||'Pending'}<small>${q.closed?'Closed':q.condition||q.stock||q.ptt||''}</small></td>
+ ${tierKeys.map((k,i)=>{const p=priceAt(r,i);return '<td>'+(p!=null?money(p)+'<small>'+tierBasis(q,i)+'</small>':q[k]!=null?'Expired':i===0&&q.batchTotal&&!expired(q,'batch')?money(q.batchTotal)+'<small>For '+q.batchSize+' units</small>':q.closed?'N/A':'Pending')+'</td>'}).join('')}<td>${q.software||'Unverified'}<small>${q.access||''}</small></td></tr>`}).join('')}</tbody></table></article>`
+}
 function inbox(){
+ main.innerHTML+=summaryRows()
  main.innerHTML+='<p>Open the listing, supplier site or filing for a model. Alibaba messaging may require an account.</p>'+
  [...new Set(rows.map(r=>r[0]))].map(v=>`<article><h3>${esc(v)}</h3><div class="tools">
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=quote01" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=desk02" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}
@@ -185,5 +207,5 @@ function docs(){
  ${link('https://navcen.uscg.gov/us-vhf-channel-information','U.S. marine channels')}</div>Match the FCC ID on the actual U.S. unit before relying on a listing.</article>
  ${Object.entries(additions).map(([model,o])=>`<article><h3>${model}</h3><div class="sources">${o.sources.map(([label,url])=>link(url,label)).join('')}</div></article>`).join('')}`
 }
-function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The desk retains 17 selected offers alongside six product references added December 18. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Selected factory replies are reviewed and published separately from the listing snapshot. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
-go(0)
+function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The desk retains 17 selected marketplace offers alongside product references and supplier records. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Matched supplier replies update their own records after review. Listing-only prices remain dated references. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
+go(params.get('view')==='Suppliers'?2:0)

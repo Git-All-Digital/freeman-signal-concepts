@@ -6,7 +6,7 @@ const additions = {
     listing:'https://www.alibaba.com/product-detail/QUANSHENG-IP-MX5-4G-PoC-Analog_1601941917515.html',
     product:'1601941917515', linkLabel:'Factory listing', price:57.40, basis:'Base listing',
     text:'4G LTE push-to-talk with analog VHF and UHF, optional GPS, PC programming and FM broadcast reception.',
-    buying:'The $57.40 indexed price is a starting point. LUOTWO shows $62.40 for one. Another Alibaba offer shows $73.08 to $79.85 at ten units. The GPS build and delivered prices need a quote.',
+    buying:'The $57.40 indexed price is a starting point. LUOTWO shows $62.40 for one. Another Alibaba offer shows $73.08 to $79.85 at ten units. Check the current GPS offer separately.',
     note:'Two dealers list transmission on both bands. Their upper UHF limits differ, so the display uses the overlap. The documented LTE modem is regional. Verify the U.S. bands, SIM access, repeater pairs and tones. The AM claim is for aviation. GPS tracking alone does not load repeater settings.',
     sources:[['Specs and photo · Ciberespecialista','https://ciberespecialista.cl/radio-quansheng-ip-mx5-dual-4g-poc-vhfuhf-analogica-ip68'],['TX ranges · Todoradio','https://todoradio.cl/product/quansheng-ip-mx5-poc-analogo-uhf-vhf-doble-banda/'],['Price index','https://electronics.alibaba.com/product/fm-walkie-talkie-radio'],['Single unit','https://luotwo.com/products/ip-mx5-poc-uv-dual-11/'],['Other offers','https://www.alibaba.com/wholesale/quansheng-ip-mx5-4g-gps.html'],['Factory contact','https://qsfj.com/contact']]
   },
@@ -31,7 +31,7 @@ const additions = {
     listing:'https://fccid.io/2AN96PO26601', linkLabel:'FCC filing', price:null,
     text:'The filing covers LTE and GMRS, including the 467 MHz repeater inputs.',
     note:'The user manual shows GNSS settings. Verify that GPS is installed and available to software on the shipping unit. No marine transmitter or automatic repeater database has been verified.',
-    buying:'Match the label and firmware to FCC ID 2AN96PO26601. No verified U.S. purchase listing or delivered price for this unit.',
+    buying:'Match the label and firmware to FCC ID 2AN96PO26601. Check the exact U.S. version separately from the public filing.',
     sources:[['FCC exhibits and manual','https://fccid.io/2AN96PO26601'],['External photos · FCC filing','https://fccid.io/2AN96PO26601/External-Photos/External-photo-9769122']]
   },
   'GMRS-PRO': {
@@ -51,6 +51,452 @@ const additions = {
     sources:[['Confirm with Connect Systems','https://www.connectsystems.com/company/contact.htm']]
   }
 }
+Object.assign(additions, {
+  "TD-H9": {
+    "key": "td-h9-gmrs",
+    "maker": "TIDRADIO",
+    "variant": "U.S. GMRS option · Type-C",
+    "listing": "https://tidradio.com/products/td-h9-10w-bluetooth-aprs-radio-handheld",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "The U.S. GMRS version lists VHF receive and FM broadcast. Check the exact label, firmware and GMRS grant. Aviation AM does not establish AM broadcast reception.",
+    "text": "U.S. GMRS option · Type-C · TIDRADIO",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://tidradio.com/products/td-h9-10w-bluetooth-aprs-radio-handheld"
+      ]
+    ],
+    "profile": [
+      "Direct",
+      "GMRS option",
+      "462 / 467 MHz TX",
+      "Range fits",
+      "RX only",
+      "Listed"
+    ],
+    "lte": "Not listed",
+    "broadcast": "FM"
+  },
+  "AP200C": {
+    "key": "ap200c",
+    "maker": "GLOHE",
+    "variant": "U.S. hybrid inquiry",
+    "listing": "https://www.gloheptt.com/product/ap200c/",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "The published UHF range covers GMRS frequencies. Local repeater support, U.S. LTE bands and third-party control still need confirmation.",
+    "text": "U.S. hybrid inquiry · GLOHE",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://www.gloheptt.com/product/ap200c/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "400-470 MHz",
+      "Range fits",
+      "Outside range",
+      "Optional"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "DR7610S": {
+    "key": "dr7610s",
+    "maker": "Covalue",
+    "variant": "UHF · full keypad",
+    "listing": "https://www.connectsystems.com/products/top/radios/CS7000_M17/DR7810S_series_Brochure.pdf",
+    "linkLabel": "Series brochure",
+    "price": null,
+    "photo": null,
+    "note": "The brochure covers separate VHF and UHF versions. The inquiry is for a UHF unit with GPS. A shared board with other brands has not been established.",
+    "text": "UHF · full keypad · Covalue",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Series brochure",
+        "https://www.connectsystems.com/products/top/radios/CS7000_M17/DR7810S_series_Brochure.pdf"
+      ],
+      [
+        "Manufacturer",
+        "https://www.covalue.cn/"
+      ]
+    ],
+    "profile": [
+      "Direct",
+      "Analog + DMR",
+      "400-527 MHz UHF option",
+      "Range fits",
+      "Outside range",
+      "Optional"
+    ],
+    "lte": "Not listed",
+    "broadcast": "Unknown"
+  },
+  "K52S": {
+    "key": "k52s",
+    "maker": "Risen",
+    "variant": "U.S. LTE configuration requested",
+    "listing": "https://en.recentchina.com/",
+    "linkLabel": "Supplier site",
+    "price": null,
+    "photo": null,
+    "note": "The U.S. configuration is still open. Check the exact analog band, GPS, GMRS ID and repeater control before comparing other K52S listings.",
+    "text": "U.S. LTE configuration requested · Risen",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Supplier site",
+        "https://en.recentchina.com/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "UHF inquiry",
+      "Endpoints unknown",
+      "Unknown",
+      "Unknown",
+      "Unknown"
+    ],
+    "lte": "4G claim",
+    "broadcast": "Unknown"
+  },
+  "UNIWA F400": {
+    "key": "f400",
+    "maker": "CWELL / Connectech",
+    "variant": "Unlocked U.S. model · cradle",
+    "listing": "https://www.cwelltech.com/product/uniwa-f400-octa-core-ip65-android-15-walkie-talkie/",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "Android PoC handset. The supplier reports press and release events while locked. Two-way speech in a custom app still needs a demonstration.",
+    "text": "Unlocked U.S. model · cradle · CWELL / Connectech",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://www.cwelltech.com/product/uniwa-f400-octa-core-ip65-android-15-walkie-talkie/"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "BQ-H18 BM": {
+    "key": "bqh18-bm",
+    "maker": "BinQi",
+    "variant": "U.S. Android build · no SIM",
+    "listing": "https://us.binqiradio.com/products/bq-h18",
+    "linkLabel": "Model family",
+    "price": null,
+    "photo": null,
+    "note": "GPS is an extra module. The two-unit offer does not establish that GPS is fitted. Confirm freight terms and press and release behavior while PIN-locked.",
+    "text": "U.S. Android build · no SIM · BinQi",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Model family",
+        "https://us.binqiradio.com/products/bq-h18"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Optional"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "BQ-889 US": {
+    "key": "bq889-direct",
+    "maker": "BinQi",
+    "variant": "Factory inquiry · GPS option",
+    "listing": "https://us.binqiradio.com/products/bq-889",
+    "linkLabel": "Model family",
+    "price": null,
+    "photo": null,
+    "note": "This is the factory inquiry for a U.S. GMRS version. The two-radio marketplace listing is separate. Verify the GMRS grant for the offered build.",
+    "text": "Factory inquiry · GPS option · BinQi",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Model family",
+        "https://us.binqiradio.com/products/bq-889"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF / VHF",
+      "U.S. band limits pending",
+      "Variant",
+      "Variant",
+      "Optional"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "S380": {
+    "key": "s380-factory",
+    "maker": "Inrico",
+    "variant": "S380/P04 · factory",
+    "listing": "https://www.inricosolutions.com/products/S380",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "The manufacturer reports locked-screen Wi-Fi voice without a SIM. The specific app, build and button release still need a demonstration. Pricing is handled through dealers.",
+    "text": "S380/P04 · factory · Inrico",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://www.inricosolutions.com/products/S380"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "S380 US": {
+    "key": "s380-integrated",
+    "maker": "Integrated Radio",
+    "variant": "Inrico S380 · unlocked",
+    "listing": "https://integratedradio.com/products/inrico-s380",
+    "linkLabel": "Dealer listing",
+    "price": 360,
+    "photo": null,
+    "note": "Hardware only. The distributor confirmed no recurring service. The U.S. unit and the original factory inquiry are tracked separately. A button event alone does not prove locked-screen audio.",
+    "text": "Inrico S380 · unlocked · Integrated Radio",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Dealer listing",
+        "https://integratedradio.com/products/inrico-s380"
+      ],
+      [
+        "Manufacturer",
+        "https://www.inricosolutions.com/products/S380"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "S380 bulk": {
+    "key": "s380-sidewalk",
+    "maker": "Sidewalk Radios",
+    "variant": "Inrico S380 · special order",
+    "listing": "https://www.sidewalkradios.com/shop/s380-inrico-s380-74",
+    "linkLabel": "Dealer bundle",
+    "price": null,
+    "photo": null,
+    "note": "The dealer required a minimum order for unlocked stock. The linked service bundle is a different offer from the requested hardware-only sample.",
+    "text": "Inrico S380 · special order · Sidewalk Radios",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Dealer bundle",
+        "https://www.sidewalkradios.com/shop/s380-inrico-s380-74"
+      ],
+      [
+        "Manufacturer",
+        "https://www.inricosolutions.com/products/S380"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "V930": {
+    "key": "myt-v930",
+    "maker": "MYT",
+    "variant": "Android 8 · U.S. inquiry",
+    "listing": "https://www.myt123.com/product/8/",
+    "linkLabel": "Manufacturer line",
+    "price": null,
+    "photo": null,
+    "note": "The supplier reported no PIN-locked app control. The per-unit figures exclude estimated freight. The GPS specification alone says nothing about access to an analog repeater.",
+    "text": "Android 8 · U.S. inquiry · MYT",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Manufacturer line",
+        "https://www.myt123.com/product/8/"
+      ],
+      [
+        "Dealer model reference",
+        "https://www.twowayradiocity.com/p/TWRC-TH0041.html"
+      ]
+    ],
+    "profile": [
+      "Cellular",
+      "Cellular PTT",
+      "No direct band listed",
+      "No direct band",
+      "No direct band",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "MateTalk L2": {
+    "key": "matetalk-l2",
+    "maker": "Retevis",
+    "variant": "Stock version",
+    "listing": "https://www.retevis.com/products/retevis-matetalk-l2-poc-radio-4g-dual-sim-network-walkie-talkie-with-uhf/vhf-dual-mode",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "Check the selected band. A relay between network and analog voice does not automatically program nearby repeaters. The stock version lacks supported third-party app integration.",
+    "text": "Stock version · Retevis",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://www.retevis.com/products/retevis-matetalk-l2-poc-radio-4g-dual-sim-network-walkie-talkie-with-uhf/vhf-dual-mode"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "UHF or VHF",
+      "136-174 or 400-470 MHz",
+      "Variant",
+      "Variant",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "D22": {
+    "key": "kayo-d22",
+    "maker": "KaYoTom",
+    "variant": "Standard hybrid",
+    "listing": "https://globalkayotom.com/products/kayotom-d22-hybrid-dual-mode-global-poc-walkie-talkie-gmrs-two-way-radio",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "The supplier reports no GPS or Wi-Fi. The advertised GMRS compatibility still needs an exact U.S. grant.",
+    "text": "Standard hybrid · KaYoTom",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Product page",
+        "https://globalkayotom.com/products/kayotom-d22-hybrid-dual-mode-global-poc-walkie-talkie-gmrs-two-way-radio"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "462 / 467 MHz claim",
+      "Range fits",
+      "Outside range",
+      "Unavailable"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "W6 Plus": {
+    "key": "w6-plus",
+    "maker": "Anysecu",
+    "variant": "Standard UHF option",
+    "listing": "https://www.realptt.app/tienda/anysecu-w6-plus-uhf-poc",
+    "linkLabel": "Model reference",
+    "price": null,
+    "photo": null,
+    "note": "Third-party model information only. The manufacturer declined the proposed integration. U.S. firmware and access to the radio controller remain unconfirmed.",
+    "text": "Standard UHF option · Anysecu",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Model reference",
+        "https://www.realptt.app/tienda/anysecu-w6-plus-uhf-poc"
+      ],
+      [
+        "Manufacturer",
+        "https://www.szanysecu.com/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "400-470 MHz",
+      "Range fits",
+      "Outside range",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "W6 Pro": {
+    "key": "w6-pro",
+    "maker": "Anysecu",
+    "variant": "Standard UHF option",
+    "listing": "https://manuals.plus/asin/B0D9Y5KG2K",
+    "linkLabel": "Model reference",
+    "price": null,
+    "photo": null,
+    "note": "Third-party model information only. The manufacturer declined the proposed integration. U.S. firmware and access to the radio controller remain unconfirmed.",
+    "text": "Standard UHF option · Anysecu",
+    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "sources": [
+      [
+        "Model reference",
+        "https://manuals.plus/asin/B0D9Y5KG2K"
+      ],
+      [
+        "Manufacturer",
+        "https://www.szanysecu.com/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "400-470 MHz",
+      "Range fits",
+      "Outside range",
+      "Listed"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  }
+})
 for(const [model,o] of Object.entries(additions)){
   rows.push([o.maker,model,o.variant,'Unit',o.price==null?null:'1',o.price,null,null,null,null,o.buying,o.product||o.key,o.key,o.listing,o.text,''])
 }

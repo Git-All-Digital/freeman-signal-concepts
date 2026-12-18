@@ -57,6 +57,24 @@ summary{cursor:pointer;color:#944121;font-weight:600}
 .quote small{font-size:12px}.quote>small{display:block;margin-top:8px}.ref{display:block;font-size:12px;margin-bottom:14px}
 .info .bands:last-of-type{margin-bottom:12px}.info footer{margin-top:auto}.info .bands{margin:0}.secondary{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:680px){.secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.line small{font-size:11px}}
+.device{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#eef4ef,#f7f5ed);text-transform:uppercase}
+.device:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 115% 100%,transparent 0 19px,#8ba49335 20px,transparent 21px)}
+.device strong{font:600 clamp(22px,2vw,32px)/1.2 Georgia;letter-spacing:-.7px;text-transform:none}.device span{max-width:94%;text-align:center}
+.closed{background:#f3f1ec}.closed .quoteHead{color:#775439}
+.updates{margin-top:18px}.updates table{min-width:780px;width:100%}.updates small{display:block;font-size:12px}.updates td{font-variant-numeric:tabular-nums;vertical-align:top}.updates td button{padding:0;color:#1f4b37;background:none;border:none;text-align:left;text-decoration:underline;text-underline-offset:3px;margin-bottom:4px;font-weight:600}
+.quote small{overflow-wrap:anywhere}.quote .price small{display:block}.quote .price div{min-width:0}
+.supplierCard .info>.cap,.supplierCard .info>h3,.supplierCard .info>h3+small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.supplierCard .photo{background:#f5f7f3}.device{height:128px;text-transform:none}.device span:first-child{text-transform:uppercase;color:#933c25}.device span:last-child{font-weight:400;font-size:14px;letter-spacing:0}
+.supplierCard .info{padding-top:4px}.supplierCard .quote{margin-top:10px}.updates td{min-width:100px}
+@media(max-width:760px){
+ .updates table{display:block;min-width:0}.updates thead{display:none}.updates tbody{display:grid;gap:14px}
+ .updates tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0 0;border-top:1px solid #b9cbbf;text-align:left}
+ .updates td{display:block;padding:5px 3px;border:none;min-width:0;font-size:14px;overflow-wrap:anywhere}
+ .updates td:first-child{grid-column:1/3}.updates td:nth-child(2){font-size:12px;text-align:right}.updates td:nth-child(2) small{overflow-wrap:normal}
+ .updates td:nth-child(3):before,.updates td:nth-child(4):before,.updates td:nth-child(5):before{display:block;color:#58695e;font-size:12px}
+ .updates td:nth-child(3):before{content:"Sample"}.updates td:nth-child(4):before{content:"100 each"}.updates td:nth-child(5):before{content:"500 each"}
+ .updates td:nth-child(6){grid-column:1/4;background:#f2f5f1;border-radius:5px;padding:8px;font-size:13px}.updates td:nth-child(6):before{content:"GPS programming · "}
+}
 </style>
-<aside><header><img src=mark.png alt="">Freeman <br>Signal</header><nav></nav><div class=tail><small>Radio buying desk<br>Franklin, TN · USD<br>18 Dec 2026 snapshot</small></div></aside>
-<main></main><dialog></dialog><script src=data.js></script><script src="models.js?v=18f"></script><script src="quotes.js?v=quote01"></script><script src="bands.js?v=quote01"></script><script src="desk.js?v=quote01"></script></html>
+<aside><header><img src=mark.png alt="">Freeman <br>Signal</header><nav></nav><div class=tail><small>Radio buying desk<br>Franklin, TN · USD<br>Supplier updates</small></div></aside>
+<main></main><dialog></dialog><script src=data.js></script><script src="models.js?v=desk02"></script><script src="quotes.js?v=desk02"></script><script src="bands.js?v=desk02"></script><script src="desk.js?v=desk02"></script></html>
