@@ -3,7 +3,7 @@ const profiles = {
  M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','The M9 lists XINPOC and analog UHF. The range covers GMRS frequencies. Confirm transmit limits, SIM support and U.S. network bands.'],
  HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','The title says HX938 and 400-480 MHz. The table says 400-520 MHz. Both cover GMRS frequencies. Verify the label.'],
  HP998:['Hybrid','VHF + UHF','Endpoints unknown','Unknown','Unknown','Variant','Both bands appear in the title. Get the channel table for the selected version.'],
- 'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both bands and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
+ 'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both analog bands, LTE and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
  T95:['Hybrid','UHF','Endpoints unknown','Unknown','Unknown','Listed','The title lists UHF and SIM. The specification table covers cellular service only.'],
  'LTE-DR880UV':['Hybrid','Analog + DMR','136-174 / 400-480 MHz','Range fits','Range fits','Optional','The supplier table lists both ranges and SIM bands. Verify analog channel settings and the U.S. hardware revision.'],
  'BQ-889':['Hybrid','Analog UHF','420-450 MHz in manual','Variant','Variant','Optional','The documented UHF version misses GMRS and marine VHF. BinQi advertises other configurations. Verify which ships in this pair. The FAQ says GPS costs extra.','https://device.report/m/61c5f8f39494d535f03333ef8d74e414fadde496247d33f957db9218eea547be_optim.pdf'],
@@ -15,29 +15,114 @@ const profiles = {
 }
 for(const name of ['HX T280','T88PLUS','HX-K300s','BQ-K28'])
  profiles[name]=['Cellular','Cellular PTT','No direct band listed','No direct band','No direct band','Listed','Only network PTT is documented. Cellular frequencies do not establish direct handheld voice capability.']
-function bands(r){
- const [mode,kind,range,g,m,gps,note,source]=profiles[r[1]]
- return {mode,kind,range,g,m,gps:gps==='Variant'?(r[2].includes('With GPS')?'Listed':'Unknown'):gps,note,source:source||r[13]}
+
+profiles['HX-K300s'][7]='img/1601446174238-1.jpg'
+// Separate service grants, frequency overlap and receiver functions.
+Object.assign(profiles, {
+ 'IP-MX5':['Hybrid','Analog VHF + UHF','136-174 / 400-470 MHz TX','Range fits','Range fits','Optional'],
+ 'KG-V55':['Hybrid','Analog VHF + UHF','136-174 / 400-480 MHz TX','Range fits','Range fits','Unknown'],
+ WT2:['Hybrid','Analog UHF','400-470 MHz TX','Range fits','Outside range','Unknown'],
+ PO26601:['Hybrid','GMRS + LTE','462 / 467 MHz incl. repeater inputs','Certified','Unknown','GNSS menu'],
+ 'GMRS-PRO':['Direct','GMRS','462 / 467 MHz · VHF receive only','Certified','RX only','Listed'],
+ 'PREPPER 1':['Direct','Amateur radio','Amateur repeater directory','Unknown','Unknown','Listed']
+})
+const supportedLTE = new Set(['IP-MX5','KG-V55','WT2','PO26601','LTE-DR880UV','HP938','HX T280','T88PLUS','BQ-889','HX T95','HX-K300s'])
+const fm = new Set(['IP-MX5','KG-V55','GMRS-PRO'])
+function bands(r) {
+ const model=r[1], extra=additions[model]
+ const [mode,kind,range,g,m,gps,note,source]=profiles[model]
+ const certificate=({PO26601:'2AN96PO26601','GMRS-PRO':'2AGND-GMRS-PRO'})[model]
+ return {mode,kind,range,g,m,
+   gps:gps==='Variant'?(r[2].includes('With GPS')?'Listed':'Unknown'):gps,
+   lte:supportedLTE.has(model)?'Listed':mode==='Direct'?'Not listed':/\b4G\b/i.test(r[14])?'4G claim':'Unknown',
+   repeaters:model==='PREPPER 1'?'Auto · amateur':model==='GMRS-PRO'?'Phone-assisted':'Unverified',
+   broadcast:model==='WT2'?'AM + FM':fm.has(model)?'FM':['Mini 5R','UV-32 Pro'].includes(model)?'FM · variant':'Unknown',
+   note:extra?.note||note, source:extra?.sources[0][1]|| source || r[13],
+   service:certificate?'GMRS Part 95E · '+certificate+'. Marine Part 80 unverified.':'U.S. GMRS and marine transmit approvals unverified.'
+ }
 }
-function cat(r){let b=bands(r);return b.mode==='Hybrid'?'Hybrid · '+b.kind:b.kind}
-function coverage(r,full=false){
- let b=bands(r)
- return '<div class="bands"><strong>'+b.range+'</strong>'+[['GMRS',b.g],['Marine VHF',b.m],['GPS',b.gps]].map(([label,v])=>'<div><span>'+label+'</span><b class="'+(v==='Range fits'?'fit':v==='Variant'?'maybe':'')+'">'+v+'</b></div>').join('')+'</div>'+(full?'<p>'+b.note+' '+link(b.source,'View evidence')+'</p><small>GMRS Part 95E and marine Part 80 authorization unverified for this SKU. Check transmit and receive limits separately.</small>':'')
+function cat(r) {
+ const b=bands(r)
+ return b.mode==='Hybrid'?'Hybrid · '+b.kind:b.kind
 }
+const isMatch=v=>['Range fits','Certified'].includes(v)
+function coverage(r,full=false) {
+ const b=bands(r)
+ const features=[['GMRS',b.g],['Marine VHF',b.m],['LTE',b.lte],['GPS',b.gps],['Auto repeaters',b.repeaters],['AM/FM',b.broadcast]]
+ const status=v=>['Certified','Listed','AM + FM','FM','Range fits','Auto · amateur'].includes(v)?'fit':
+   ['Variant','Optional','4G claim','Phone-assisted','GNSS menu','RX only','FM · variant'].includes(v)?'maybe':''
+ return `<div class="bands"><strong>${b.range}</strong>${features.map(([name,v])=>`<div><span>${name}</span><b class="${status(v)}">${v}</b></div>`).join('')}</div>`+
+   (full?`<p>${esc(b.note)}</p><small>${b.service}</small><div class="sources">${(additions[r[1]]?.sources||[['View evidence',b.source]]).map(([t,u])=>link(u,t)).join('')}</div>`:'')
+}
+
+const choices = [
+ ['g','GMRS',['Range or grant','Certified','Range fits','Variant','Unknown','Outside range','No direct band']],
+ ['m','Marine VHF',['Range fits','RX only','Variant','Unknown','Outside range','No direct band']],
+ ['lte','LTE',['Listed','LTE or 4G','4G claim','Unknown','Not listed']],
+ ['gps','GPS',['Listed or optional','Listed','Optional','GNSS menu','Unknown']],
+ ['repeaters','Auto repeater setup',['Onboard auto','Auto GMRS','Phone-assisted','Unverified']],
+ ['broadcast','AM/FM broadcast',['AM + FM','AM reception','FM reception','FM · variant','Unknown']],
+ ['type','Connection',['Hybrid','Cellular','Direct']],
+ ['features','Features',['Cellular PTT','SIM mentioned','DMR','Android','Wi-Fi','UHF','VHF']],
+ ['cost','500 each',['Up to $50','Up to $40']]
+]
+const shortcuts=[
+ ['GMRS + marine + LTE',{g:'Range or grant',m:'Range fits',lte:'Listed'}],
+ ['GPS + LTE',{gps:'Listed or optional',lte:'Listed'}],
+ ['Auto repeaters',{repeaters:'Onboard auto'}],['AM + FM',{broadcast:'AM + FM'}]
+]
 const filterValues={}
-function filters(){
- const choices=['Range fits','Variant','Unknown','Outside range','No direct band']
- const items=[['type','Connection',['Hybrid','Cellular','Direct']],['g','GMRS',choices],['m','Marine VHF',choices],['gps','GPS',['Listed','Optional','Unknown']],['features','Features',['Cellular PTT','SIM mentioned','DMR','Android','Wi-Fi','UHF','VHF']],['cost','500 each',['Up to $50','Up to $40']]]
- return `<section class="guide"><div><b>Hybrid</b> combines direct voice with cellular push-to-talk.</div><div><b>Cellular</b> uses a network. No direct band is listed.</div><div><b>Direct</b> works over the air. No cellular service is listed.</div></section>
- <details><summary>How to read frequency matches</summary><p>Range fits means the advertised band includes the target frequencies. Verify transmit, receive, analog voice and channel programming before buying. A variant needs a specific model or band check. Unknown means the evidence is incomplete. Certification is separate.</p>
- <p>${link('https://www.law.cornell.edu/cfr/text/47/95.1763','GMRS channels')} use 462 and 467 MHz. ${link('https://navcen.uscg.gov/us-vhf-channel-information','U.S. marine VHF')} voice channels use the 156 to 162 MHz region. Check both sides of duplex channels.</p></details>
- <form id="filters" onsubmit="return false" oninput="grid()">
- <div class="find"><input id="q" type="search" aria-label="Search" placeholder="Model, supplier, band or feature"><select id="sort" aria-label="Sort"><option>Priority</option><option>Lowest sample</option><option>Lowest at 100</option><option>Lowest at 500</option></select><button type="button" onclick="document.querySelector('#filters').reset();grid()">Reset</button></div>
- <div class="facets">${items.map(([key,name,opts])=>'<label>'+name+'<select id="'+key+'"><option value="">Any</option>'+opts.map(o=>'<option>'+o+'</option>').join('')+'</select></label>').join('')}</div></form>`
+const params=new URLSearchParams(location.search)
+for(const [k,,opts] of choices)if(opts.includes(params.get(k))) filterValues[k]=params.get(k)
+function selectBox([key,name,opts]){
+ return `<label>${name}<select id="${key}" aria-label="${key==='repeaters'?'Auto repeater setup (automatic repeater programming)':name}"><option value="">Any</option>${opts.map(o=>'<option>'+o+'</option>').join('')}</select></label>`
 }
-function matches(r){
- const b=bands(r),f=filterValues,words=[r[0],r[1],r[2],r[11],r[12],r[14],cat(r),b.range].join(' ').toLowerCase()
- const tags=[b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','LTE-DR880UV'].includes(r[1])?'SIM mentioned':'',...['DMR','Android','UHF','VHF'].filter(v=>words.includes(v.toLowerCase())||b.kind.includes(v)||(v==='UHF'&&b.g==='Range fits')||(v==='VHF'&&b.m==='Range fits')),/wi-?fi/i.test(words)||['HX T95','T95'].includes(r[1])?'Wi-Fi':'']
- const search=[words,...tags,b.g==='Range fits'?'GMRS':'',b.m==='Range fits'?'Marine VHF':''].join(' ').toLowerCase()
- return (!f.type||f.type===b.mode)&&['g','m','gps'].every(k=>!f[k]||f[k]===b[k])&&(!f.features||tags.includes(f.features))&&(!f.cost||+r[9]/units(r)<=Number(f.cost.slice(-2)))&&f.q.trim().toLowerCase().split(/\s+/).every(t=>search.includes(t))
+function filters(){
+ return `<form id="filters" onsubmit="return false" oninput="grid()">
+  <div class="find"><input id="q" type="search" aria-label="Search" placeholder="Search model, supplier or band"><select id="sort" aria-label="Sort"><option>Priority</option><option>Lowest sample</option><option>Lowest at 100</option><option>Lowest at 500</option></select><button type="button" onclick="preset(-1)">Reset</button></div>
+  <div class="facets">${choices.slice(0,6).map(selectBox).join('')}</div>
+  <div class="presets">${shortcuts.map(([s],i)=>`<button type="button" aria-pressed="false" onclick="preset(${i})">${s}</button>`).join('')}<button type="button" class="extra" aria-expanded="false" onclick="more(this)">More filters +</button></div>
+  <div class="facets secondary" hidden>${choices.slice(6).map(selectBox).join('')}</div>
+ </form>
+ <details class="guide"><summary>How to read the filters</summary>
+ <p>Hybrid combines direct radio with cellular push-to-talk. Cellular uses a network. Direct works without one. An LTE listing does not guarantee service in every country. “4G claim” means the listing says 4G without confirming LTE for that version.</p>
+ <p>“Range fits” means the advertised band spans the target frequencies. GMRS uses 462 and 467 MHz. U.S. marine VHF voice channels fall in the 156 to 162 MHz region. Check both sides of duplex channels, analog voice, transmit limits and U.S. authorization. “Certified” indicates a matching GMRS grant. “RX only” means receive only. “Variant” needs a band or model check.</p>
+ <p>Automatic repeater programming uses GPS to load nearby repeaters directly on the radio. The PREPPER 1 example covers amateur repeaters. Phone-assisted programming requires another device. GPS tracking and manual programming do not count as automatic. AM refers to medium-wave broadcast stations, excluding aviation. FM refers to broadcast reception.</p>
+ <p>${link('https://www.law.cornell.edu/cfr/text/47/95.1763','GMRS channels')} · ${link('https://navcen.uscg.gov/us-vhf-channel-information','Marine channels')}</p></details>`
+}
+function more(btn,open=$('.secondary').hidden){
+ $('.secondary').hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'Fewer filters −':'More filters +'
+}
+function preset(index){
+ const set=shortcuts[index]?.[1]||{}
+ $('#filters').reset()
+ for(const [k,v] of Object.entries(set))$('#'+k).value=v
+ grid()
+}
+function syncFilters(){
+ const f=filterValues, url=new URL(location.href)
+ for(const input of document.querySelectorAll('#filters [id]')){
+   f[input.id]=input.value
+   if(input.tagName!=='SELECT'||input.id==='sort')continue
+   input.classList.toggle('chosen',!!input.value)
+   if(input.value)url.searchParams.set(input.id,input.value)
+   else url.searchParams.delete(input.id)
+ }
+ if(url.href!==location.href&&/^https?:$/.test(url.protocol))history.replaceState(null,'',url)
+ document.querySelectorAll('.presets button:not(.extra)').forEach((el,i)=>{
+   const spec=shortcuts[i][1]
+   el.setAttribute('aria-pressed',String(choices.every(([k])=>f[k]===(spec[k]||''))))
+ })
+}
+function matches(r) {
+ const b=bands(r),f=filterValues
+ const words=[r[0],r[1],r[2],r[11],r[12],r[14],cat(r),b.range,b.g==='Certified'?b.service:''].join(' ').toLowerCase()
+ const tags=[b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
+  ...['DMR','Android','UHF','VHF'].filter(v=>words.includes(v.toLowerCase())||(v==='UHF'&&isMatch(b.g))||(v==='VHF'&&isMatch(b.m))),
+  /wi-?fi/i.test(words)||['HX T95','T95'].includes(r[1])?'Wi-Fi':'']
+ const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',b.gps!=='Unknown'?'GPS':'',b.broadcast,b.repeaters].join(' ').toLowerCase()
+ const groups={'Range or grant':['Certified','Range fits'],'Listed or optional':['Optional','Listed'],'LTE or 4G':['Listed','4G claim'],'Onboard auto':['Auto · amateur','Auto GMRS'],'AM reception':['AM + FM','AM'],'FM reception':['FM','AM + FM']}
+ return (!f.type||f.type===b.mode) && choices.slice(0,6).every(([k])=>!f[k]||(groups[f[k]]||[f[k]]).includes(b[k])) &&
+  (!f.features||tags.includes(f.features))&&(!f.cost||(r[9]!=null&&+r[9]/units(r)<=Number(f.cost.slice(-2))))&&
+  (f.q||'').trim().toLowerCase().split(/\s+/).every(t=>search.includes(t))
 }
