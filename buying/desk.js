@@ -19,9 +19,13 @@ function priceAt(r,i){
  const q=quoteFor(r)
  return q ? (expired(q,tierKeys[i])?null:q[tierKeys[i]]) : i===0?r[7]??r[5]:r[7+i]
 }
+const inboxLink=()=>link('https://i.alibaba.com/message/messenger.htm','Open Alibaba Messenger')
+const channel=q=>q.date?(q.source==='Alibaba'?'Alibaba Messenger':'Email'):''
+const via=q=>q.date?channel(q)+' · '+q.date:''
+const hasSeller=r=>/^https:\/\/(www\.)?alibaba\.com\/product-detail\//.test(r[13])
 function factoryStatus(q){
  const status=q.closed?'Closed evaluation':q.date?'Supplier reply':'Awaiting reply'
- return `<div class="quoteHead"><b>${status}</b><span>${q.date||''}</span></div>
+ return `<div class="quoteHead"><b>${status}</b><span>${via(q)}</span></div>
  <div class="software"><span>Our GPS repeater app</span><strong>${q.software||(q.closed?'Unverified':'Pending')}</strong></div>`
 }
 function extrasFor(q){
@@ -75,7 +79,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=desk02" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=desk03" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  window.scrollTo(0,0)
 }
@@ -92,7 +96,7 @@ function card(r){
   <span class="tag">${cat(r)}</span>
   <button aria-label="Shortlist ${r[1]}" aria-pressed="${saved}" class="flag ${saved?'saved':''}" onclick="toggle('${s}')">${icon(1)}</button>
   <div class="info"><span class="cap">${r[1]==='LTE-DR880UV'?'Kydera · New Century':item?esc(item.maker):esc(short(r))}</span>
-  <h3>${r[1]}</h3><small>${esc(r[2])} · ${units(r)===2?'Per 2-pack':quoteFor(r)?'Per radio':'Listing only'}</small>
+  <h3>${r[1]}</h3><small>${esc(r[2])} · ${quoteFor(r)?'Per radio':units(r)===2?'Per 2-pack':'Listing only'}</small>
   ${quoteFor(r)?prices(r)+coverage(r):coverage(r)+prices(r)}
   <footer>${link(r[13],item?.linkLabel||(item?'Product page':'Alibaba listing'))}<button class="dark" onclick="detail('${s}')">Details</button></footer></div></div>`
 }
@@ -127,7 +131,7 @@ function detail(s){
  <small>${quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
- <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${r[15]?link(r[15],'Seller video'):''}
+ <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${hasSeller(r)?inboxLink():''}${r[15]?link(r[15],'Seller video'):''}
  <button class="dark" onclick="toggle('${s}')">${state.saved.includes(s)?'Remove from compare':'Add to compare'}</button></div>
  <h3>Buying record</h3>
  <label>Stage <select id="stage">${['Screening','RFQ open','Quote received','Bench review','Hold','Closed'].map(t=>'<option '+(t===d.stage?'selected':'')+'>'+t+'</option>').join('')}</select></label>
@@ -185,19 +189,21 @@ function compute(){
 }
 function summaryRows(){
  const list=rows.filter(r=>quoteFor(r)).sort((a,b)=>Number(!!quoteFor(a).closed)-Number(!!quoteFor(b).closed)||(quoteFor(b).date||'').localeCompare(quoteFor(a).date||''))
- return `<article class="scroll updates"><h3>Supplier updates</h3><p>Active conversations appear first. Prices are USD per radio unless marked as a batch. Select a model for terms, features and sources.</p>
+ return `<article class="scroll updates"><div class="supplierHead"><h3>Supplier updates</h3><div class="tools">${inboxLink()}</div></div>
+ <p>Supplier emails feed this table. Check Messenger separately for new chats. Select a model for terms and sources.</p>
+ <small>Prices in USD per radio unless a batch size is shown.</small>
  <table><thead><tr><th>Model and supplier</th><th>Latest reply</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
- ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}</small></td><td>${q.date||'Pending'}<small>${q.closed?'Closed':q.condition||q.stock||q.ptt||''}</small></td>
+ ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}<small>${q.closed?'Closed':q.condition||q.stock||q.ptt||''}</small></td>
  ${tierKeys.map((k,i)=>{const p=priceAt(r,i);return '<td>'+(p!=null?money(p)+'<small>'+tierBasis(q,i)+'</small>':q[k]!=null?'Expired':i===0&&q.batchTotal&&!expired(q,'batch')?money(q.batchTotal)+'<small>For '+q.batchSize+' units</small>':q.closed?'N/A':'Pending')+'</td>'}).join('')}<td>${q.software||'Unverified'}<small>${q.access||''}</small></td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
  main.innerHTML+=summaryRows()
- main.innerHTML+='<p>Open the listing, supplier site or filing for a model. Alibaba messaging may require an account.</p>'+
+ main.innerHTML+='<p>Open a supplier listing to start a conversation. Messenger opens your own Alibaba inbox after sign-in.</p>'+
  [...new Set(rows.map(r=>r[0]))].map(v=>`<article><h3>${esc(v)}</h3><div class="tools">
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=desk02" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=desk03" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}
@@ -207,5 +213,5 @@ function docs(){
  ${link('https://navcen.uscg.gov/us-vhf-channel-information','U.S. marine channels')}</div>Match the FCC ID on the actual U.S. unit before relying on a listing.</article>
  ${Object.entries(additions).map(([model,o])=>`<article><h3>${model}</h3><div class="sources">${o.sources.map(([label,url])=>link(url,label)).join('')}</div></article>`).join('')}`
 }
-function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The desk retains 17 selected marketplace offers alongside product references and supplier records. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Matched supplier replies update their own records after review. Listing-only prices remain dated references. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
+function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The current catalog includes '+new Set(rows.filter(hasSeller).map(r=>r[11])).size+' Alibaba listings across '+rows.filter(hasSeller).length+' variants. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Verified supplier updates are matched to the exact variant. Product data and message previews are separate from confirmed quotes. Listing-only prices remain dated references. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
 go(params.get('view')==='Suppliers'?2:0)
