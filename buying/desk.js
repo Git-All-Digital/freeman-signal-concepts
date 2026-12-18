@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),money=v=>'$'
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 4h14v17l-7-5-7 5z','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6','M3 5h7l2 3h9v12H3z','M3 18V6m6 12v-6m6 6V9m6 9V3']
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>',link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>',names=['Catalog','Compare','Suppliers','Documents','API & costs']
 let storage;try{storage=window.localStorage}catch{};const state=JSON.parse(storage?.getItem('fsPublicDesk1')||'{"saved":[],"records":{}}'),save=()=>storage?.setItem('fsPublicDesk1',JSON.stringify(state))
-const order=['IP-MX5','HP998','KG-V55','WT2','PO26601','GMRS-PRO','PREPPER 1','M9','LTE-DR880UV','UV-32 Pro','BQ-889','HX T280','T88PLUS']
+const order=['IP-MX5','KG-V55','LTE-DR880UV','HP998','WT2','PO26601','GMRS-PRO','PREPPER 1','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
 const get=id=>rows.find(r=>r[11]===id)
 function rank(id){
  const index=order.indexOf(get(id)[1])
@@ -15,9 +15,32 @@ let tab=0
 function units(r){return r[1]=='BQ-889'?2:1}
 function toggle(s){state.saved=state.saved.includes(s)?state.saved.filter(v=>v!=s):state.saved.concat(s);save();nav();if(tab===0)grid();if(tab===1)go(1);if(dlg.open)detail(s)}
 function priceLabel(r){return additions[r[1]]?.basis || (r[7]!=null?'1 + freight':'Retail')}
-function priceAt(r,i){return i===0?r[7]??r[5]:r[7+i]}
+function priceAt(r,i){
+ const q=quoteFor(r)
+ return q ? q[tierKeys[i]] : i===0?r[7]??r[5]:r[7+i]
+}
+function factoryStatus(q){
+ return `<div class="quoteHead"><b>GPS factory quote</b><span>${q.date||'Awaiting reply'}</span></div>
+ <div class="software"><span>Our repeater software</span><strong>${q.software||'Pending'}</strong></div>`
+}
+function factoryPrices(r,q){
+ const cells=['Sample','100 each','500 each'].map((label,i)=>{
+  const p=priceAt(r,i)
+  return `<div><small>${label}</small>${p==null?'<span class=muted>Pending</span>':'<b>'+money(p)+'</b><small>'+tierBasis(q,i)+'</small>'}</div>`
+ })
+ const extras=[q.setup!=null?'Setup '+money(q.setup):'',q.annual!=null?'Annual fee '+money(q.annual)+' per radio':'',q.leadDays!=null?q.leadDays+' days to ship':'',q.moq!=null?'MOQ '+q.moq:'',q.expires?'Valid through '+q.expires:'',q.condition,q.access].filter(Boolean)
+ return `<section class="quote">${factoryStatus(q)}<div class="price">${cells.join('')}</div>
+ ${extras.length?'<small>'+extras.join(' · ')+'</small>':''}</section>`
+}
+function reference(r){
+ const q=quoteFor(r)
+ if(!q)return ''
+ const amount=r[7]??r[5]
+ return `<small class="ref">Listing reference · ${money(amount)} ${r[7]!=null?'incl. est. freight':'before freight'}${r[9]!=null?' · '+money(r[9])+' each at 500 before freight':''}</small>`
+}
 function perRadio(r,i){const p=priceAt(r,i);return p==null?null:p/units(r)}
 function prices(r){
+ if(quoteFor(r))return factoryPrices(r,quoteFor(r))+reference(r)
  const cells=[priceLabel(r),'100 each','500 each'].map((label,i)=>{
    const p=priceAt(r,i)
    return `<div><small>${label}</small>${p==null?'<span class=muted>Pending</span>':'<b>'+money(p)+'</b>'}</div>`
@@ -39,16 +62,16 @@ function visuals(r,gallery=false){
 }
 function go(i){
  tab=i;nav()
- main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>18 Dec 2026 &nbsp; / &nbsp; USD</small></div>
+ main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Listings · 18 Dec 2026 &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=18f" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=quote01" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  window.scrollTo(0,0)
 }
 function catalog(){
- main.innerHTML+=filters()+'<div class="summary"><small id="count" aria-live="polite"></small><small>Volume prices exclude freight and duty.</small></div><div class="grid"></div>'
+ main.innerHTML+=filters()+'<div class="summary"><small id="count" aria-live="polite"></small><small>Check freight terms for each quoted price.</small></div><div class="grid"></div>'
  for(const [k,v] of Object.entries(filterValues))$('#'+k).value=v
- if(choices.slice(6).some(([k])=>filterValues[k]))more($('.extra'),true)
+ if(choices.slice(6).some(([k])=>filterValues[k]&&(k!=='factory'||filterValues[k]!=='Tracked')))more($('.extra'),true)
  grid()
 }
 function card(r){
@@ -57,9 +80,9 @@ function card(r){
   <button class="photo" aria-label="Review ${r[1]}" onclick="detail('${s}')">${visuals(r)}</button>
   <span class="tag">${cat(r)}</span>
   <button aria-label="Shortlist ${r[1]}" aria-pressed="${saved}" class="flag ${saved?'saved':''}" onclick="toggle('${s}')">${icon(1)}</button>
-  <div class="info"><span class="cap">${item?esc(item.maker):esc(short(r))}</span>
+  <div class="info"><span class="cap">${r[1]==='LTE-DR880UV'?'Kydera · New Century':item?esc(item.maker):esc(short(r))}</span>
   <h3>${r[1]}</h3><small>${esc(r[2])} · ${units(r)===2?'Per 2-pack':'Per radio'}</small>
-  ${coverage(r)}${prices(r)}
+  ${quoteFor(r)?prices(r)+coverage(r):coverage(r)+prices(r)}
   <footer>${link(r[13],item?.linkLabel||(item?'Product page':'Alibaba listing'))}<button class="dark" onclick="detail('${s}')">Details</button></footer></div></div>`
 }
 function grid(){
@@ -71,7 +94,7 @@ function grid(){
  const cards=ids.map(id=>all.find(r=>r[11]===id)).filter(Boolean)
  if(n)cards.sort(byPrice)
  $('#count').textContent=`${cards.length} of ${ids.length} listings · ${all.length} matching option${all.length===1?'':'s'}`
- const auto=filterValues.repeaters==='Auto GMRS'
+ const auto=filterValues.repeaters==='Auto GMRS'&&!rows.some(r=>bands(r).repeaters==='Auto GMRS')
  $('.grid').innerHTML=cards.map(card).join('')||`<article class="empty"><h3>${auto?'No verified automatic GMRS programming':'No matching radios'}</h3>
   <p>${auto?'The PREPPER 1 loads amateur repeaters. The GMRS-PRO uses a phone to program nearby repeaters.':'Try a broader range or include optional features. Unknown capabilities are excluded from positive matches.'}</p>
   <button onclick="preset(-1)">Clear filters</button></article>`
@@ -87,7 +110,7 @@ function detail(s){
  <div class="gallery">${visuals(r,true)}</div>
  ${coverage(r,true)}<p>${esc(r[14])}</p>
  ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r)}
- <small>${item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
+ <small>${quoteFor(r)?'Factory prices apply to the GPS configuration. Listing references may cover different equipment.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
  <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${r[15]?link(r[15],'Seller video'):''}
@@ -108,28 +131,31 @@ function detail(s){
 }
 dlg.onclose=()=>{if(tab===1)go(1)}
 function compare(){
- main.innerHTML+=`<p>Bookmark a variant to compare it. Prices here are per radio, including the BQ-889 pair. Only “1 + freight” includes shipping.</p>
+ main.innerHTML+=`<p>Bookmark a variant to compare it. Prices here are per radio, including the BQ-889 pair. Tracked models use factory quotes only. Check the terms below each amount.</p>
  <div class="tools"><button class="dark" onclick="go(0)">Browse catalog</button><button onclick="backup()">Export buying records</button><button onclick="print()">Print</button></div>
  <article class="scroll"><table><tr><th>Product</th><th>Features</th><th>Stage</th><th>Sample</th><th>100</th><th>500</th><th>Checks</th></tr>
- ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}</td><td>${esc(rec(r).stage)}</td>
- ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?'Pending':money(p)+(i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
+ ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r)):''}</td><td>${esc(rec(r).stage)}</td>
+ ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?'Pending':money(p)+(quoteFor(r)?'<br><small>'+tierBasis(quoteFor(r),i)+'</small>':i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
  <td>${rec(r).checks.length} / ${checks.length}</td></tr>`).join('')}</table>
  ${state.saved.length?'':'<p>Your shortlist is empty.</p>'}</article>
  <small>Records stay in this browser. Export includes all reviewed variants and notes.</small>`
  calculator()
 }
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state,checks,rows,features:rows.map(bands)},null,2)],{type:'application/json'}));a.download='Freeman-buying-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state,checks,rows,factoryQuotes,features:rows.map(bands)},null,2)],{type:'application/json'}));a.download='Freeman-buying-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function calculator(){
  main.innerHTML+=`<article><h3>Landed cost calculator</h3>
  <div class="tools"><select id="sku" aria-label="SKU">${rows.map(r=>`<option value="${r[12]}">${r[1]} · ${esc(r[2])} · ${r[12]}</option>`).join('')}</select>
  <select id="qty" aria-label="Quantity"><option>100</option><option>500</option></select></div>
- <div class="tools"><label>Goods per radio <input type="number" id="goods" min=".01" step=".01" placeholder="Quote"></label>
+ <div class="tools"><label>Price per radio <input type="number" id="goods" min=".01" step=".01" placeholder="Quote"></label>
  <label>Extra costs per radio <input type="number" id="fees" min="0" step=".01" placeholder="USD"></label>
  <label>Retail <input type="number" min=".01" step=".01" id="retail" placeholder="USD"></label></div>
- <div id="calc" aria-live="polite"></div><small>Volume prices prefill where available. Enter freight, duties, customization and other inbound costs combined per radio. Margin excludes outbound shipping, service and overhead.</small></article>`
+ <p id="basis"></p><div id="calc" aria-live="polite"></div><small>Volume prices prefill where available. Enter freight, duties, customization and other inbound costs combined per radio. Margin excludes outbound shipping, service and overhead.</small></article>`
  $('#sku').value=state.saved[0]||get(ids[0])[12]
  function prefill(){
-   const value=perRadio(bySku($('#sku').value),1+$('#qty').selectedIndex)
+   const selected=bySku($('#sku').value),tier=1+$('#qty').selectedIndex
+   const q=quoteFor(selected), value=perRadio(selected,tier)
+   $('#basis').textContent=q?(value==null?'Waiting for a factory quote.':'Basis · '+tierBasis(q,tier)+'. Enter only costs excluded from this price.'):'Listing price before freight and duty.'
+   $('#fees').value=''
    $('#goods').value=value==null?'':money(value).slice(1)
    compute()
  }
@@ -140,7 +166,7 @@ function calculator(){
 function compute(){
  const b=$('#goods').value,v=$('#fees').value,c=Number(b)+Number(v),p=Number($('#retail').value)
  $('#calc').textContent=!b?'Enter a volume quote to calculate cost.':b<=0||v<0||p<0?'Check your inputs.':
-  v===''?money(b)+' goods per radio · Landed cost pending':
+  v===''?money(b)+' per radio · Landed cost pending':
   money(c)+' estimated landed per radio'+(p>0?' · '+money(p-c)+' gross profit · '+((p-c)/p*100).toFixed(1)+'% margin':'')
 }
 function inbox(){
@@ -149,7 +175,7 @@ function inbox(){
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=18f" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=quote01" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}
@@ -159,5 +185,5 @@ function docs(){
  ${link('https://navcen.uscg.gov/us-vhf-channel-information','U.S. marine channels')}</div>Match the FCC ID on the actual U.S. unit before relying on a listing.</article>
  ${Object.entries(additions).map(([model,o])=>`<article><h3>${model}</h3><div class="sources">${o.sources.map(([label,url])=>link(url,label)).join('')}</div></article>`).join('')}`
 }
-function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The desk retains 17 selected offers alongside six product references added December 18. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. This static desk contains no API credentials and does not refresh automatically, contact vendors or place orders.</p></article>';calculator()}
+function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The desk retains 17 selected offers alongside six product references added December 18. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Selected factory replies are reviewed and published separately from the listing snapshot. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
 go(0)
