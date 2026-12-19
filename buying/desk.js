@@ -81,6 +81,7 @@ function go(i){
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
   ${i===0?'<a class="btn" href="catalog.csv?v=desk03" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
+ if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
 }
 function catalog(){
@@ -187,14 +188,59 @@ function compute(){
   v===''?money(b)+' per radio · Landed cost pending':
   money(c)+' estimated landed per radio'+(p>0?' · '+money(p-c)+' gross profit · '+((p-c)/p*100).toFixed(1)+'% margin':'')
 }
+function supplierCell(r,q,index){
+ const tier=tierKeys[index]
+ const batch=index===0 && !q.sample && q.batchTotal
+ const key=batch?'batch':tier
+ const price=batch?q.batchTotal:priceAt(r,index)
+ if(!price || expired(q,key)){
+  const label=(batch||q[tier]!=null)?'Expired':q.closed?'N/A':'Pending'
+  return '<td>'+label+'</td>'
+ }
+ const basis=batch?'For '+q.batchSize+' units':tierBasis(q,index)
+ const quoted=q[key+'Date'], until=q[key+'Expires']||q.expires
+ const details=[basis,quoted&&'Quoted '+quoted,until&&'Through '+until].filter(Boolean)
+ return '<td>'+money(price)+details.map(t=>'<small>'+esc(t)+'</small>').join('')+'</td>'
+}
+
+// Recheck the public version on return without disturbing a model or editing session.
+let previouslyViewed=false,checkingSupplierRevision=false
+let shownDay=today()
+async function checkSupplierRevision(){
+ if(tab!==2 || dlg.open || document.hidden || checkingSupplierRevision || !/^https?:$/.test(location.protocol))return
+ checkingSupplierRevision=true
+ try{
+  const response=await fetch(location.pathname,{cache:'no-store',credentials:'omit',redirect:'error'})
+  if(!response.ok)return
+  const html=await response.text()
+  const next=html.match(/src=["'](quotes[.]js[?]v=[a-zA-Z0-9._-]+)["']/)
+  const current=document.querySelector('script[src^="quotes.js?"]')?.getAttribute('src')
+  if(tab!==2 || dlg.open || document.hidden || !next || !current)return
+  if(next[1]!==current){
+   const available=await fetch(next[1],{cache:'no-store',credentials:'omit',redirect:'error'})
+   if(!available.ok)return
+   const text=await available.text()
+   if(!text.startsWith('const factoryQuotes = ') || text===('const factoryQuotes = '+JSON.stringify(factoryQuotes,null,2)+';\n'))return
+   if(tab===2 && !dlg.open && !document.hidden)location.reload()
+  }else if(shownDay!==today()){
+   shownDay=today()
+   const table=document.querySelector('.updates')
+   if(table)table.outerHTML=summaryRows()
+  }
+ }catch{/* Keep the last successful snapshot when offline. */}
+ finally{checkingSupplierRevision=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSupplierRevision()})
+window.addEventListener('pageshow',e=>{previouslyViewed=true;if(e.persisted)checkSupplierRevision()})
+
 function summaryRows(){
  const list=rows.filter(r=>quoteFor(r)).sort((a,b)=>Number(!!quoteFor(a).closed)-Number(!!quoteFor(b).closed)||(quoteFor(b).date||'').localeCompare(quoteFor(a).date||''))
  return `<article class="scroll updates"><div class="supplierHead"><h3>Supplier updates</h3><div class="tools">${inboxLink()}</div></div>
  <p>Supplier emails feed this table. Check Messenger separately for new chats. Select a model for terms and sources.</p>
- <small>Prices in USD per radio unless a batch size is shown.</small>
- <table><thead><tr><th>Model and supplier</th><th>Latest reply</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
+ <small>USD per radio unless a batch size is shown. Each price has its own quote date.</small>
+ <table><thead><tr><th>Model and supplier</th><th>Latest evidence</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
  ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}<small>${q.closed?'Closed':q.condition||q.stock||q.ptt||''}</small></td>
- ${tierKeys.map((k,i)=>{const p=priceAt(r,i);return '<td>'+(p!=null?money(p)+'<small>'+tierBasis(q,i)+'</small>':q[k]!=null?'Expired':i===0&&q.batchTotal&&!expired(q,'batch')?money(q.batchTotal)+'<small>For '+q.batchSize+' units</small>':q.closed?'N/A':'Pending')+'</td>'}).join('')}<td>${q.software||'Unverified'}<small>${q.access||''}</small></td></tr>`}).join('')}</tbody></table></article>`
+ ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}<small>${q.access||''}</small></td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
  main.innerHTML+=summaryRows()
