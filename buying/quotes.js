@@ -46,7 +46,7 @@ const factoryQuotes = {
     "condition": "U.S. version pending"
   },
   "f400": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "sample": 198,
     "sampleTerms": "DDP",
     "sampleDate": "2026-12-10",
@@ -65,7 +65,14 @@ const factoryQuotes = {
     "at500Cradle": 8,
     "at500Shipping": 3668,
     "at100Date": "2026-12-18",
-    "at500Date": "2026-12-18"
+    "at500Date": "2026-12-18",
+    "stock": "Available",
+    "stockUnits": 2000,
+    "at100HardwareValidity": "About 1 month",
+    "at100FreightValidity": "2 weeks",
+    "at500HardwareValidity": "About 1 month",
+    "at500FreightValidity": "2 weeks",
+    "stockDate": "2026-12-19"
   },
   "bqh18-bm": {
     "date": "2026-12-14",
