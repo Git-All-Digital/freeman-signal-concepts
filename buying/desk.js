@@ -29,16 +29,22 @@ function factoryStatus(q){
  <div class="software"><span>Our GPS repeater app</span><strong>${q.software||(q.closed?'Unverified':'Pending')}</strong></div>`
 }
 function extrasFor(q){
- const items=[q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?'Arrival '+q.delivery:'',q.moq?'MOQ '+q.moq:'',q.stock,q.condition,q.access,q.ptt]
+ const items=[q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?(q.deliveryBasis==='Sample'?'Sample arrival ':'Arrival ')+q.delivery:'',q.moq?'MOQ '+q.moq:'',q.stock,q.condition,q.access,q.ptt]
  return items.filter(Boolean).join(' · ')
 }
 function tierNotes(q,i,full){
  const notes=[], key=tierKeys[i], days=q[key+'Days'], volume=volumeQuote(q,i)
+ if(!i && full && q.delivery && q.deliveryBasis==='Sample')notes.push('Sample arrival '+q.delivery)
  if(!i && full && q.sampleFOB!=null && q.sampleFreightTax!=null)
   notes.push(money(q.sampleFOB)+' FOB + '+money(q.sampleFreightTax)+' freight and tax')
  if(volume){
   if(full)notes.push(money(volume.fees)+' freight and tax for '+volume.qty)
   notes.push(money(volume.each)+' est. delivered each')
+ }
+ const bundle=deliveredBundle(q,i)
+ if(bundle){
+  if(full)notes.push(money(bundle.radio)+' radio + '+money(bundle.cradle)+' cradle each',money(bundle.shipping)+' DDP shipping for '+bundle.qty)
+  notes.push(money(bundle.total)+' total for '+bundle.qty)
  }
  if(days)notes.push(i?(days+' days production'+(full?' after deposit clearance, plus transit':'')):days+' business days after payment')
  return notes
@@ -92,7 +98,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=fc764536653774" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=4aa73a21850a0d" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -142,7 +148,7 @@ function detail(s){
  <div class="gallery">${item?.profile?'':visuals(r,true)}</div>
  ${coverage(r,true)}<p>${esc(r[14])}</p>
  ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r,true)}
- <small>${quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
+ <small>${quoteFor(r)?.condition==='GPS included in sample'?'The supplier confirms GPS is included in the sample. Automatic repeater loading remains unverified.':deliveredBundle(quoteFor(r),1)||deliveredBundle(quoteFor(r),2)?'DDP totals include radios, charging cradles and shipping. Unit prices are rounded.':quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
  <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${hasSeller(r)?inboxLink():''}${r[15]?link(r[15],'Seller video'):''}
@@ -166,7 +172,7 @@ function compare(){
  main.innerHTML+=`<p>Bookmark a variant to compare it. Prices here are per radio, including the BQ-889 pair. Tracked models use supplier quotes only. Check the terms below each amount.</p>
  <div class="tools"><button class="dark" onclick="go(0)">Browse catalog</button><button onclick="backup()">Export buying records</button><button onclick="print()">Print</button></div>
  <article class="scroll"><table><tr><th>Product</th><th>Features</th><th>Stage</th><th>Sample</th><th>100</th><th>500</th><th>Checks</th></tr>
- ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r)):''}</td><td>${esc(rec(r).stage)}</td>
+ ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r))+noteLines([quoteFor(r).condition,...supplierFeatures(quoteFor(r))].filter(Boolean)):''}</td><td>${esc(rec(r).stage)}</td>
  ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?'Pending':money(p)+(quoteFor(r)?'<br>'+noteLines([tierBasis(quoteFor(r),i),...tierNotes(quoteFor(r),i,true)]):i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
  <td>${rec(r).checks.length} / ${checks.length}</td></tr>`).join('')}</table>
  ${state.saved.length?'':'<p>Your shortlist is empty.</p>'}</article>
@@ -178,7 +184,7 @@ function calculator(){
  main.innerHTML+=`<article><h3>Landed cost calculator</h3>
  <div class="tools"><select id="sku" aria-label="SKU">${rows.map(r=>`<option value="${r[12]}">${r[1]} · ${esc(r[2])} · ${r[12]}</option>`).join('')}</select>
  <select id="qty" aria-label="Quantity"><option>100</option><option>500</option></select></div>
- <div class="tools"><label>Price per radio <input type="number" id="goods" min=".01" step=".01" placeholder="Quote"></label>
+ <div class="tools"><label>Price per radio <input type="number" id="goods" min=".01" step=".0001" placeholder="Quote"></label>
  <label>Extra costs per radio <input type="number" id="fees" min="0" step=".01" placeholder="USD"></label>
  <label>Retail <input type="number" min=".01" step=".01" id="retail" placeholder="USD"></label></div>
  <p id="basis"></p><div id="calc" aria-live="polite"></div><small>Volume prices prefill where available. Enter freight, duties, customization and other inbound costs combined per radio. Margin excludes outbound shipping, service and overhead.</small></article>`
@@ -188,9 +194,11 @@ function calculator(){
    const q=quoteFor(selected), value=perRadio(selected,tier)
    $('#basis').textContent=q?(value==null?'No current supplier price for this tier.':'Basis · '+tierBasis(q,tier)+'. Enter only costs excluded from this price.'):'Listing price before freight and duty.'
    const volume=value==null?null:volumeQuote(q,tier)
-   $('#fees').value=volume?volume.perUnit.toFixed(2):''
+   const bundle=value==null?null:deliveredBundle(q,tier)
+   if(bundle)$('#basis').textContent='DDP includes the radio, cradle and shipping. '+money(bundle.total)+' total for '+bundle.qty+' radios. The calculator uses the unrounded average.'
+   $('#fees').value=bundle?'0.00':volume?volume.perUnit.toFixed(2):''
    if(volume)$('#basis').textContent='FOB. Extra costs include '+money(volume.fees)+' freight and tax across '+volume.qty+' radios. Add any other costs per radio only once.'
-   $('#goods').value=value==null?'':money(value).slice(1)
+   $('#goods').value=bundle?String(bundle.each):value==null?'':money(value).slice(1)
    compute()
  }
  for(let id of ['sku','qty'])$('#'+id).oninput=prefill
@@ -264,7 +272,7 @@ function inbox(){
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=fc764536653774" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=4aa73a21850a0d" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

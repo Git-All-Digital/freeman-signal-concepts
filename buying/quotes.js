@@ -18,7 +18,7 @@ const factoryQuotes = {
     "gps": "Listed",
     "lte": "Listed",
     "software": "Not supported",
-    "condition": "GPS build unconfirmed",
+    "condition": "GPS included in sample",
     "customerSim": "Supported",
     "coordinates": "Available",
     "customization": "Review at 500",
@@ -26,7 +26,11 @@ const factoryQuotes = {
     "sampleDate": "2026-12-18",
     "at100Date": "2026-12-18",
     "at500Date": "2026-12-18",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "access": "Readback unverified",
+    "usLte": "B2/B4/B5",
+    "roaming": "Preprogrammed channels only",
+    "hosting": "Self-hosted U-PoC offered"
   },
   "po26601": {},
   "prepper-1": {

@@ -5,7 +5,7 @@ const profiles = {
  HP998:['Hybrid','VHF + UHF','Endpoints unknown','Unknown','Unknown','Variant','Both bands appear in the title. Get the channel table for the selected version.'],
  'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both analog bands, LTE and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
  T95:['Hybrid','UHF','Endpoints unknown','Unknown','Unknown','Listed','The title lists UHF and SIM. The specification table covers cellular service only.'],
- 'LTE-DR880UV':['Hybrid','Analog + DMR','136-174 / 400-480 MHz','Range fits','Range fits','Optional','The supplier table lists both ranges and SIM bands. Verify analog channel settings and the U.S. hardware revision.'],
+ 'LTE-DR880UV':['Hybrid','Analog + DMR','136-174 / 400-480 MHz','Range fits','Range fits','Optional','The listing gives both frequency ranges. Exact modem and firmware versions remain unverified.'],
  'BQ-889':['Hybrid','Analog UHF','420-450 MHz in manual','Variant','Variant','Optional','The documented UHF version misses GMRS and marine VHF. BinQi advertises other configurations. Verify which ships in this pair. The FAQ says GPS costs extra.','https://device.report/m/61c5f8f39494d535f03333ef8d74e414fadde496247d33f957db9218eea547be_optim.pdf'],
  'DM-880':['Direct','DMR','136-174 or 400-480 MHz','Variant','Variant','Listed','The supplier specifies VHF or UHF. Plug type does not select the band. Verify analog voice support for each version.'],
  'UV-32 Pro':['Direct','Multiband','136-174 / 400-520 MHz on UV-32','Variant','Variant','Listed','Baofeng publishes these ranges for the related UV-32. Confirm Pro transmit limits for this SKU.','https://www.baofengradio.com/products/uv-32'],
@@ -56,9 +56,20 @@ function volumeQuote(q,i){
  const totalCents=Math.round(q[key]*100)*qty+Math.round(fees*100)
  return {qty,fees,perUnit:fees/qty,total:totalCents/100,each:totalCents/(100*qty)}
 }
+// DDP tier amounts already include the cradle and shipping. Round only for display.
+function deliveredBundle(q,i){
+ if(!q || (i!==1 && i!==2) || tierBasis(q,i)!=='DDP')return null
+ const k=tierKeys[i], qty=i===1?100:500
+ const [radio,cradle,shipping]=['Radio','Cradle','Shipping'].map(s=>q[k+s])
+ if(![radio,cradle,shipping].every(Number.isFinite))return null
+ const totalCents=(Math.round(radio*100)+Math.round(cradle*100))*qty+Math.round(shipping*100)
+ return {radio,cradle,shipping,qty,total:totalCents/100,each:totalCents/(100*qty)}
+}
 function supplierFeatures(q){
  if(!q)return []
- return [q.customerSim==='Supported'&&'Bring your own SIM',q.coordinates==='Available'&&'GPS coordinates available',
+ return [q.usLte&&'U.S. LTE bands '+q.usLte,
+   q.roaming&&'Roaming uses preprogrammed channels only',q.hosting,
+   q.customerSim==='Supported'&&'Bring your own SIM',q.coordinates==='Available'&&'GPS coordinates available',
    q.customization==='Review at 500'&&'Customization open for discussion at 500 units'].filter(Boolean)
 }
 function autoStatus(answer){
