@@ -46,13 +46,26 @@ const factoryQuotes = {
     "condition": "U.S. version pending"
   },
   "f400": {
-    "date": "2026-12-14",
+    "date": "2026-12-18",
     "sample": 198,
     "sampleTerms": "DDP",
     "sampleDate": "2026-12-10",
-    "condition": "Volume quote pending",
+    "condition": "Volume lead times pending",
     "ptt": "Locked key events reported",
-    "delivery": "5-10 days"
+    "delivery": "5-10 days",
+    "deliveryBasis": "Sample",
+    "at100": 143.22,
+    "at100Terms": "DDP",
+    "at100Radio": 127.8,
+    "at100Cradle": 8,
+    "at100Shipping": 742,
+    "at500": 139.84,
+    "at500Terms": "DDP",
+    "at500Radio": 124.5,
+    "at500Cradle": 8,
+    "at500Shipping": 3668,
+    "at100Date": "2026-12-18",
+    "at500Date": "2026-12-18"
   },
   "bqh18-bm": {
     "date": "2026-12-14",
