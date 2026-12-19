@@ -48,6 +48,19 @@ function tracking(r,choice){
 }
 const tierKeys=['sample','at100','at500']
 function tierBasis(q,i){return q[tierKeys[i]+'Terms'] || q.terms || 'Terms pending'}
+// Freight and tax are quoted for the whole order. DDP already includes them.
+function volumeQuote(q,i){
+ if(!q || (i!==1 && i!==2) || tierBasis(q,i)!=='FOB')return null
+ const key=tierKeys[i], qty=i===1?100:500, fees=q[key+'FreightTax']
+ if(q[key]==null || fees==null)return null
+ const totalCents=Math.round(q[key]*100)*qty+Math.round(fees*100)
+ return {qty,fees,perUnit:fees/qty,total:totalCents/100,each:totalCents/(100*qty)}
+}
+function supplierFeatures(q){
+ if(!q)return []
+ return [q.customerSim==='Supported'&&'Bring your own SIM',q.coordinates==='Available'&&'GPS coordinates available',
+   q.customization==='Review at 500'&&'Customization open for discussion at 500 units'].filter(Boolean)
+}
 function autoStatus(answer){
  switch(answer){
   case 'Onboard supported': case 'Onboard demonstrated': return 'Auto GMRS'
@@ -66,8 +79,10 @@ function bands(r) {
    lte:q.lte||extra?.lte||(supportedLTE.has(model)?'Listed':mode==='Direct'?'Not listed':/\b4G\b/i.test(r[14])?'4G claim':'Unknown'),
    repeaters:q.software?autoStatus(q.software):model==='PREPPER 1'?'Auto · amateur':model==='GMRS-PRO'?'Phone-assisted':autoStatus(quoteFor(r)?.software),
    broadcast:q.broadcast||extra?.broadcast||(model==='WT2'?'AM + FM':fm.has(model)?'FM':['Mini 5R','UV-32 Pro'].includes(model)?'FM · variant':'Unknown'),
-   note:extra?.note||note, source:extra?.sources[0][1]|| source || r[13],
-   service:certificate?'GMRS Part 95E · '+certificate+'. Marine Part 80 unverified.':'U.S. GMRS and marine transmit approvals unverified.'
+   note:[extra?.note||note,...supplierFeatures(q)].filter(Boolean).join(' · '), source:extra?.sources[0][1]|| source || r[13],
+   service:certificate?'GMRS Part 95E · '+certificate+'. Marine Part 80 unverified.':q.gmrsGrant==='Supplier reports none'
+     ?'Supplier reports no U.S. GMRS certification. Marine Part 80 unverified.'
+     :'U.S. GMRS and marine transmit approvals unverified.'
  }
 }
 function cat(r) {
@@ -92,7 +107,7 @@ const choices = [
  ['repeaters','Auto repeater setup',['Onboard auto','Auto GMRS','Phone-assisted','Computer required','Factory change','Not supported','Unverified']],
  ['broadcast','AM/FM broadcast',['AM + FM','AM','AM reception','FM reception','FM · variant','Unknown']],
  ['type','Connection',['Hybrid','Cellular','Direct']],
- ['features','Features',['Cellular PTT','SIM mentioned','DMR','Android','Wi-Fi','UHF','VHF']],
+ ['features','Features',['Cellular PTT','SIM mentioned','Own SIM','DMR','Android','Wi-Fi','UHF','VHF']],
  ['cost','500 each',['Up to $50','Up to $40']],
  ['factory','Supplier updates',['Tracked','Active','Priced','Reply received','Awaiting reply','Original three','Closed','Listing only']]
 ]
@@ -149,11 +164,11 @@ function matches(r) {
  const b=bands(r),f=filterValues
  const quote=quoteFor(r)
  if(f.factory && !tracking(r,f.factory))return false
- const words=[r[0],r[1],r[2],r[11],r[12],r[14],cat(r),b.range,b.g==='Certified'?b.service:''].join(' ').toLowerCase()
- const tags=[b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
+ const words=[r[1]==='LTE-DR880UV'?'Kydera':'',r[0],r[1],r[2],r[11],r[12],r[14],cat(r),b.range,b.g==='Certified'?b.service:''].join(' ').toLowerCase()
+ const tags=[quote?.customerSim==='Supported'?'Own SIM':'',b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
   ...['DMR','Android','UHF','VHF'].filter(v=>words.includes(v.toLowerCase())||(v==='UHF'&&isMatch(b.g))||(v==='VHF'&&isMatch(b.m))),
   /wi-?fi/i.test(words)||['HX T95','T95'].includes(r[1])?'Wi-Fi':'']
- const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',b.gps!=='Unknown'?'GPS':'',b.broadcast,b.repeaters,quote?.software,quote?.ptt,quote?.access,quote?.condition,quote?.stock].join(' ').toLowerCase()
+ const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',b.gps!=='Unknown'?'GPS':'',b.broadcast,b.repeaters,...supplierFeatures(quote),quote?.software,quote?.ptt,quote?.access,quote?.condition,quote?.stock].join(' ').toLowerCase()
  const groups={'Range or grant':['Certified','Range fits'],'Listed or optional':['Optional','Listed'],'LTE or 4G':['Listed','4G claim'],'Onboard auto':['Auto · amateur','Auto GMRS'],'AM reception':['AM + FM','AM'],'FM reception':['FM','AM + FM']}
  return (!f.type||f.type===b.mode) && choices.slice(0,6).every(([k])=>!f[k]||(groups[f[k]]||[f[k]]).includes(b[k])) &&
   (!f.features||tags.includes(f.features))&&(!f.cost||(perRadio(r,2)!=null&&perRadio(r,2)<=Number(f.cost.slice(-2))))&&

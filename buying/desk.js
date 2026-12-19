@@ -32,15 +32,28 @@ function extrasFor(q){
  const items=[q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?'Arrival '+q.delivery:'',q.moq?'MOQ '+q.moq:'',q.stock,q.condition,q.access,q.ptt]
  return items.filter(Boolean).join(' · ')
 }
+function tierNotes(q,i,full){
+ const notes=[], key=tierKeys[i], days=q[key+'Days'], volume=volumeQuote(q,i)
+ if(!i && full && q.sampleFOB!=null && q.sampleFreightTax!=null)
+  notes.push(money(q.sampleFOB)+' FOB + '+money(q.sampleFreightTax)+' freight and tax')
+ if(volume){
+  if(full)notes.push(money(volume.fees)+' freight and tax for '+volume.qty)
+  notes.push(money(volume.each)+' est. delivered each')
+ }
+ if(days)notes.push(i?(days+' days production'+(full?' after deposit clearance, plus transit':'')):days+' business days after payment')
+ return notes
+}
+const noteLines=lines=>lines.map(t=>'<small>'+esc(t)+'</small>').join('')
 function factoryPrices(r,q,detail=false){
  const cells=['Sample','100 each','500 each'].map((label,i)=>{
   const p=priceAt(r,i),k=tierKeys[i],until=q[k+'Expires']||q.expires
   const note=detail&&p!=null?[q[k+'Date']?'Quoted '+q[k+'Date']:'',until?'Through '+until:''].filter(Boolean).join(' · '):''
-  return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':q.closed?'N/A':'Pending')+'</span>':'<b>'+money(p)+'</b><small>'+tierBasis(q,i)+'</small>'}${note?'<small>'+note+'</small>':''}</div>`
+  return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':q.closed?'N/A':'Pending')+'</span>':'<b>'+money(p)+'</b>'+noteLines([tierBasis(q,i),...tierNotes(q,i,detail)])}${note?'<small>'+note+'</small>':''}</div>`
  })
  const extras=extrasFor(q)
  return `<section class="quote${q.closed?' closed':''}">${factoryStatus(q)}<div class="price">${cells.join('')}</div>
- ${extras?'<small>'+extras+'</small>':''}</section>`
+ ${extras?'<small>'+esc(extras)+'</small>':''}
+ ${!detail&&supplierFeatures(q).length?'<small>'+esc(supplierFeatures(q).join(' · '))+'</small>':''}</section>`
 }
 function reference(r){
  const amount=r[7]??r[5]
@@ -79,7 +92,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=desk03" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=tier04" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -154,7 +167,7 @@ function compare(){
  <div class="tools"><button class="dark" onclick="go(0)">Browse catalog</button><button onclick="backup()">Export buying records</button><button onclick="print()">Print</button></div>
  <article class="scroll"><table><tr><th>Product</th><th>Features</th><th>Stage</th><th>Sample</th><th>100</th><th>500</th><th>Checks</th></tr>
  ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r)):''}</td><td>${esc(rec(r).stage)}</td>
- ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?'Pending':money(p)+(quoteFor(r)?'<br><small>'+tierBasis(quoteFor(r),i)+'</small>':i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
+ ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?'Pending':money(p)+(quoteFor(r)?'<br>'+noteLines([tierBasis(quoteFor(r),i),...tierNotes(quoteFor(r),i,true)]):i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
  <td>${rec(r).checks.length} / ${checks.length}</td></tr>`).join('')}</table>
  ${state.saved.length?'':'<p>Your shortlist is empty.</p>'}</article>
  <small>Records stay in this browser. Export includes all reviewed variants and notes.</small>`
@@ -174,7 +187,9 @@ function calculator(){
    const selected=bySku($('#sku').value),tier=1+$('#qty').selectedIndex
    const q=quoteFor(selected), value=perRadio(selected,tier)
    $('#basis').textContent=q?(value==null?'No current supplier price for this tier.':'Basis · '+tierBasis(q,tier)+'. Enter only costs excluded from this price.'):'Listing price before freight and duty.'
-   $('#fees').value=''
+   const volume=value==null?null:volumeQuote(q,tier)
+   $('#fees').value=volume?volume.perUnit.toFixed(2):''
+   if(volume)$('#basis').textContent='FOB. Extra costs include '+money(volume.fees)+' freight and tax across '+volume.qty+' radios. Add any other costs per radio only once.'
    $('#goods').value=value==null?'':money(value).slice(1)
    compute()
  }
@@ -199,8 +214,8 @@ function supplierCell(r,q,index){
  }
  const basis=batch?'For '+q.batchSize+' units':tierBasis(q,index)
  const quoted=q[key+'Date'], until=q[key+'Expires']||q.expires
- const details=[basis,quoted&&'Quoted '+quoted,until&&'Through '+until].filter(Boolean)
- return '<td>'+money(price)+details.map(t=>'<small>'+esc(t)+'</small>').join('')+'</td>'
+ const details=[basis,...(batch?[]:tierNotes(q,index,true)),quoted&&'Quoted '+quoted,until&&'Through '+until].filter(Boolean)
+ return '<td>'+money(price)+noteLines(details)+'</td>'
 }
 
 // Recheck the public version on return without disturbing a model or editing session.
@@ -240,7 +255,7 @@ function summaryRows(){
  <small>USD per radio unless a batch size is shown. Each price has its own quote date.</small>
  <table><thead><tr><th>Model and supplier</th><th>Latest evidence</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
  ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}<small>${q.closed?'Closed':q.condition||q.stock||q.ptt||''}</small></td>
- ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}<small>${q.access||''}</small></td></tr>`}).join('')}</tbody></table></article>`
+ ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}${noteLines([q.access,...supplierFeatures(q),q.gmrsGrant==='Supplier reports none'&&'Supplier reports no GMRS certification'].filter(Boolean))}</td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
  main.innerHTML+=summaryRows()
@@ -249,7 +264,7 @@ function inbox(){
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=desk03" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=tier04" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}
