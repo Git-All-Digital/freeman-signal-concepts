@@ -1,4 +1,4 @@
-// Public model references, 18 Dec 2026. Reference keys are internal, not vendor SKUs.
+// Public model references, updated 20 Dec 2026. Reference keys are internal, not vendor SKUs.
 // Keep merchandise, one-unit freight and volume quotes separate. Missing prices stay null.
 const additions = {
   'IP-MX5': {
@@ -43,12 +43,12 @@ const additions = {
     sources:[['Product and photo · BTECH','https://baofengtech.com/product/gmrs-pro/'],['Specifications','https://baofengtech.com/wp-content/uploads/2023/03/btechspec_gmrspro_v3.pdf'],['GMRS grant','https://fccid.io/2AGND-GMRS-PRO'],['RepeaterBook Connect','https://www.repeaterbook.com/rbconnect/rbcradios.php']]
   },
   'PREPPER 1': {
-    maker:'Connect Systems', variant:'Amateur radio reference', key:'prepper-1', photo:null,
-    listing:'https://www.csi-radios.com/', linkLabel:'Supplier site', price:299, basis:'Prior listing',
+    maker:'Connect Systems', variant:'CS7000-M17 Plus reference', key:'prepper-1', photo:'cs7000-plus.jpg',
+    listing:'https://www.csi-radios.com/cs7000-m17-plus-with-gps-bluetooth-mandown-vibrator/', linkLabel:'CS7000-M17 Plus', price:299, basis:'Retail reference',
     text:'GPS roaming loads the 64 nearest amateur repeaters from an onboard database, even offline.',
-    note:'This is a reference for automatic programming. The documented directory covers amateur repeaters. Automatic GMRS channel and tone selection remains unverified.',
-    buying:'Historical product listing. Price and availability need reconfirmation. Check which directories the radio supports.',
-    sources:[['Confirm with Connect Systems','https://www.connectsystems.com/company/contact.htm']]
+    note:'The CS7000-M17 Plus has offline GPS roaming without a phone. Frequency overlap alone does not qualify a radio for GMRS. Its directory covers amateur repeaters. WaffleCPS reports USB tests on saved programming. Live channel control and GMRS operation remain unverified.',
+    buying:'Photo and $299 retail reference are for the CS7000-M17 Plus. Confirm the current build and availability. The listing describes scanning, tone analysis and keypad editing.',
+    sources:[['GPS roaming and photo · CSI','https://www.csi-radios.com/cs7000-m17-plus-with-gps-bluetooth-mandown-vibrator/'],['Hardware','https://www.connectsystems.com/amateur-products/CS7000-M17-plus.html'],['Firmware','https://www.connectsystems.com/amateur-software/CS7000_m17_plus_software.html'],['USB tests · WaffleCPS','https://github.com/compuvin/WaffleCPS']]
   }
 }
 Object.assign(additions, {
@@ -495,6 +495,27 @@ Object.assign(additions, {
     ],
     "lte": "Listed",
     "broadcast": "Unknown"
+  }
+})
+// Examples for comparing off-grid features. No supplier workflow or price is attached.
+Object.assign(additions, {
+  'T-Deck Plus': {
+    maker:'LILYGO', variant:'915 MHz · keyboard and GPS', key:'t-deck-plus-915', photo:'lily.jpg',
+    listing:'https://lilygo.cc/en-us/products/t-deck-plus-meshtastic',
+    reference:true, price:null, lte:'Not listed', lora:'Listed', meshtastic:'Supported',
+    text:'A handheld for short messages and location sharing with compatible LoRa nodes.',
+    buying:'Use the 915 MHz version and the US region for this comparison. A radio link still requires another compatible node in range.',
+    note:'The Plus model has a keyboard, a GPS receiver and an SX1262. Meshtastic documents this device. No GMRS voice or voice repeater programming is listed.',
+    sources:[['Supported hardware · Meshtastic','https://meshtastic.org/docs/hardware/devices/lilygo/tdeck/'],['Product and photo · LILYGO','https://lilygo.cc/en-us/products/t-deck-plus-meshtastic'],['US region','https://meshtastic.org/docs/configuration/radio/lora/']]
+  },
+  RB24: {
+    maker:'Retevis', variant:'Digital LoRa voice', key:'retevis-rb24', photo:'rb24.jpg',
+    listing:'https://www.retevis.com/products/rb24-digital-direct-frequency-long-range-uhf-handheld-radio-2pack',
+    reference:true,price:null, lte:'Not listed',lora:'Listed',meshtastic:'Other protocol',
+    text:'A digital UHF handheld using LoRa for voice with compatible Retevis equipment.',
+    note:'Retevis lists only the RB24 and RB91 as compatible. The frequency range overlaps GMRS, but this model uses a different digital voice protocol. Meshtastic support is undocumented.',
+    buying:'The linked listing is for two. This is a protocol comparison only.',
+    sources:[['Product and photo · Retevis','https://www.retevis.com/products/rb24-digital-direct-frequency-long-range-uhf-handheld-radio-2pack'],['Radio compatibility','https://www.retevis.com/blog/faqs-on-retevis-rb91-and-rb24-long-range-radio-communication-solution-part-2']]
   }
 })
 for(const [model,o] of Object.entries(additions)){

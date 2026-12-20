@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),money=v=>'$'
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 4h14v17l-7-5-7 5z','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6','M3 5h7l2 3h9v12H3z','M3 18V6m6 12v-6m6 6V9m6 9V3']
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>',link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>',names=['Catalog','Compare','Suppliers','Documents','API & costs']
 let storage;try{storage=window.localStorage}catch{};const state=JSON.parse(storage?.getItem('fsPublicDesk1')||'{"saved":[],"records":{}}'),save=()=>storage?.setItem('fsPublicDesk1',JSON.stringify(state))
-const order=['IP-MX5','KG-V55','LTE-DR880UV','UNIWA F400','S380 US','BQ-H18 BM','TD-H9','K52S','AP200C','HP998','WT2','PO26601','GMRS-PRO','PREPPER 1','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
+const order=['PREPPER 1','PO26601','GMRS-PRO','IP-MX5','KG-V55','LTE-DR880UV','UNIWA F400','S380 US','BQ-H18 BM','TD-H9','K52S','AP200C','HP998','WT2','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
 const get=id=>rows.find(r=>r[11]===id)
 function rank(id){
  const index=order.indexOf(get(id)[1])
@@ -82,6 +82,7 @@ function reference(r){
 }
 function perRadio(r,i){const p=priceAt(r,i);return p==null?null:p/(quoteFor(r)?1:units(r))}
 function prices(r,detail=false){
+ if(additions[r[1]]?.reference)return '<small class="ref">Hardware reference · no quote requested</small>'
  if(quoteFor(r))return factoryPrices(r,quoteFor(r),detail)+reference(r)
  const cells=[priceLabel(r),'100 each','500 each'].map((label,i)=>{
    const p=priceAt(r,i)
@@ -114,13 +115,13 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=1a9edc455add23" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=ed6dc7fb2299f7" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
 }
 function catalog(){
- main.innerHTML+=filters()+'<div class="summary"><small id="count" aria-live="polite"></small><small id="statusCount"></small></div><div class="grid"></div>'
+ main.innerHTML+=filters()+'<div id="focusNote" hidden></div><div class="summary"><small id="count" aria-live="polite"></small><small id="statusCount"></small></div><div class="grid"></div>'
  for(const [k,v] of Object.entries(filterValues))$('#'+k).value=v
  if(choices.slice(6).some(([k])=>filterValues[k]&&(k!=='factory'||filterValues[k]!=='Tracked')))more($('.extra'),true)
  grid()
@@ -132,12 +133,26 @@ function card(r){
   <span class="tag">${cat(r)}</span>
   <button aria-label="Shortlist ${r[1]}" aria-pressed="${saved}" class="flag ${saved?'saved':''}" onclick="toggle('${s}')">${icon(1)}</button>
   <div class="info"><span class="cap">${r[1]==='LTE-DR880UV'?'Kydera · New Century':item?esc(item.maker):esc(short(r))}</span>
-  <h3>${r[1]}</h3><small>${esc(r[2])} · ${quoteFor(r)?'Per radio':units(r)===2?'Per 2-pack':'Listing only'}</small>
+  <h3>${r[1]}</h3><small>${esc(r[2])} · ${item?.reference?'Reference':quoteFor(r)?'Per radio':units(r)===2?'Per 2-pack':'Listing only'}</small>
   ${quoteFor(r)?prices(r)+coverage(r):coverage(r)+prices(r)}
   <footer>${link(r[13],item?.linkLabel||(item?'Product page':'Alibaba listing'))}<button class="dark" onclick="detail('${s}')">Details</button></footer></div></div>`
 }
+function showFocus(f){
+ const note=$('#focusNote')
+ let heading='',summary=''
+ if(f.lora||f.meshtastic){
+  heading='LoRa and Meshtastic'
+  summary='LoRa is the radio technology. Meshtastic uses it for off-grid messages and locations. Look for the same software, frequency and settings on both ends.'
+ }else if(f.repeaters==='GPS examples'){
+  heading='GPS repeater setup'
+  summary='PREPPER 1 loads nearby amateur repeaters on the handheld. The GMRS-PRO relies on a phone for nearby programming. For standalone GMRS, check that the radio can choose a local pair and both tones offline, then read back the active settings.'
+ }
+ note.hidden=!heading
+ note.innerHTML=heading?`<strong>${heading}</strong><span>${summary}</span>`:''
+}
 function grid(){
  syncFilters()
+ showFocus(filterValues)
  const all=rows.filter(matches), n=$('#sort').selectedIndex
  const byPrice=(a,b)=>(perRadio(a,n-1)??Infinity)-(perRadio(b,n-1)??Infinity)
  if(n)all.sort(byPrice)
@@ -148,10 +163,11 @@ function grid(){
  else if(filterValues.factory)cards.sort((a,b)=>all.indexOf(a)-all.indexOf(b))
  $('#count').textContent=`${cards.length} of ${ids.length} listings · ${all.length} matching option${all.length===1?'':'s'}`
  $('#statusCount').textContent=cards.filter(r=>quoteFor(r)).length+' tracked · '+cards.filter(r=>tracking(r,'Priced')).length+' with current prices'
+ const mesh=filterValues.lora==='Listed'||filterValues.meshtastic==='Supported'
  const auto=filterValues.repeaters==='Auto GMRS'&&!rows.some(r=>bands(r).repeaters==='Auto GMRS')
- $('.grid').innerHTML=cards.map(card).join('')||`<article class="empty"><h3>${auto?'No verified automatic GMRS programming':'No matching radios'}</h3>
+ $('.grid').innerHTML=cards.map(card).join('')||`<article class="empty"><h3>${auto?'No verified automatic GMRS programming':mesh?'No verified match for this combination':'No matching radios'}</h3>
   <p>${auto?'The PREPPER 1 loads amateur repeaters. The GMRS-PRO uses a phone to program nearby repeaters.':'Try a broader range or include optional features. Unknown capabilities are excluded from positive matches.'}</p>
-  <button onclick="preset(-1)">Clear filters</button></article>`
+  ${mesh?'<button onclick="preset(-1);preset(shortcuts.findIndex(([label])=>label===&quot;LoRa&quot;))">See LoRa references</button> ':''}<button onclick="preset(-1)">Clear filters</button></article>`
 }
 const checks=['Exact U.S. label and Part 95E grant match','Onboard GPS demonstrated','Live channel switching and readback demonstrated','PTT, two-way audio and disconnect release tested','Factory, firmware and customization rights verified','Delivered pricing, MOQ and lead time confirmed','Marine VHF transmit and service authorization verified','Local repeater pairs and tones loaded by GPS and read back','Broadcast AM and FM received over the air','LTE push-to-talk tested with intended SIMs and regions']
 
@@ -368,7 +384,7 @@ function bindHx(){
 }
 
 function docs(){
- main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=1a9edc455add23" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=ed6dc7fb2299f7" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

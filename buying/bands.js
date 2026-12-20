@@ -24,7 +24,9 @@ Object.assign(profiles, {
  WT2:['Hybrid','Analog UHF','400-470 MHz TX','Range fits','Outside range','Unknown'],
  PO26601:['Hybrid','GMRS + LTE','462 / 467 MHz incl. repeater inputs','Certified','Unknown','GNSS menu'],
  'GMRS-PRO':['Direct','GMRS','462 / 467 MHz · VHF receive only','Certified','RX only','Listed'],
- 'PREPPER 1':['Direct','Amateur radio','Amateur repeater directory','Unknown','Unknown','Listed']
+ 'PREPPER 1':['Direct','Amateur radio','400-512 MHz · CS7000-M17 Plus','Range fits','Outside range','Listed'],
+ RB24:['Direct','LoRa digital voice','400-470 MHz · digital only','Digital only','Outside range','Unknown'],
+ 'T-Deck Plus':['Data','LoRa messenger','915 MHz · data','Outside range','Outside range','Listed']
 })
 const supportedLTE = new Set(['IP-MX5','KG-V55','WT2','PO26601','LTE-DR880UV','HP938','HX T280','T88PLUS','BQ-889','HX T95','HX-K300s'])
 const fm = new Set(['IP-MX5','KG-V55','GMRS-PRO'])
@@ -88,9 +90,10 @@ function bands(r) {
  const certificate=({PO26601:'2AN96PO26601','GMRS-PRO':'2AGND-GMRS-PRO'})[model]
  const q=quoteFor(r)||{}
  return {mode,kind,range,g:q.gmrs||g,m:q.marine||m,
+   lora:q.lora||extra?.lora||'Unknown',meshtastic:q.meshtastic||extra?.meshtastic||'Unknown',
    gps:quoteFor(r)?.gps || (gps==='Variant'?(r[2].includes('With GPS')?'Listed':'Unknown'):gps),
    lte:q.lte||extra?.lte||(supportedLTE.has(model)?'Listed':mode==='Direct'?'Not listed':/\b4G\b/i.test(r[14])?'4G claim':'Unknown'),
-   repeaters:q.software?autoStatus(q.software):model==='PREPPER 1'?'Auto · amateur':model==='GMRS-PRO'?'Phone-assisted':autoStatus(quoteFor(r)?.software),
+   repeaters:extra?.reference?'Not applicable':q.software?autoStatus(q.software):model==='PREPPER 1'?'Auto · amateur':model==='GMRS-PRO'?'Phone-assisted':autoStatus(quoteFor(r)?.software),
    broadcast:q.broadcast||extra?.broadcast||(model==='WT2'?'AM + FM':fm.has(model)?'FM':['Mini 5R','UV-32 Pro'].includes(model)?'FM · variant':'Unknown'),
    note:[extra?.note||note,...supplierFeatures(q)].filter(Boolean).join(' · '), source:extra?.sources[0][1]|| source || r[13],
    service:certificate?'GMRS Part 95E · '+certificate+'. Marine Part 80 unverified.':q.gmrsGrant==='Supplier reports none'
@@ -106,25 +109,31 @@ const isMatch=v=>['Range fits','Certified'].includes(v)
 function coverage(r,full=false) {
  const b=bands(r)
  const features=[['GMRS',b.g],['Marine VHF',b.m],['LTE',b.lte],['GPS',b.gps],['Auto repeaters',b.repeaters],['AM/FM',b.broadcast]]
- const status=v=>['Certified','Listed','AM + FM','FM','Range fits','Auto GMRS','Auto · amateur'].includes(v)?'fit':
+ if(full||b.lora!=='Unknown'||b.meshtastic!=='Unknown'||filterValues.lora||filterValues.meshtastic)
+   features.push(['LoRa',b.lora],['Meshtastic',b.meshtastic])
+ const status=v=>['Certified','Supported','Listed','AM + FM','FM','Range fits','Auto GMRS','Auto · amateur'].includes(v)?'fit':
    ['Factory change','Computer required','Variant','Optional','4G claim','Phone-assisted','GNSS menu','RX only','FM · variant'].includes(v)?'maybe':''
  return `<div class="bands"><strong>${b.range}</strong>${features.map(([name,v])=>`<div><span>${name}</span><b class="${status(v)}">${v}</b></div>`).join('')}</div>`+
    (full?`<p>${esc(b.note)}</p><small>${b.service}</small><div class="sources">${(additions[r[1]]?.sources||[['View evidence',b.source]]).map(([t,u])=>link(u,t)).join('')}</div>`:'')
 }
 
 const choices = [
- ['g','GMRS',['Range or grant','Certified','Range fits','Variant','Unknown','Outside range','No direct band']],
+ ['g','GMRS',['Range or grant','Certified','Range fits','Digital only','Variant','Unknown','Outside range','No direct band']],
  ['m','Marine VHF',['Range fits','RX only','Variant','Unknown','Outside range','No direct band']],
  ['lte','LTE',['Listed','LTE or 4G','4G claim','Unknown','Not listed']],
  ['gps','GPS',['Listed or optional','Listed','Optional','GNSS menu','Unavailable','Unknown']],
- ['repeaters','Auto repeater setup',['Onboard auto','Auto GMRS','Phone-assisted','Computer required','Factory change','Not supported','Unverified']],
+ ['repeaters','Auto repeater setup',['GPS examples','Onboard auto','Auto GMRS','Phone-assisted','Computer required','Factory change','Not supported','Unverified']],
  ['broadcast','AM/FM broadcast',['AM + FM','AM','AM reception','FM reception','FM · variant','Unknown']],
- ['type','Connection',['Hybrid','Cellular','Direct']],
+ ['lora','LoRa',['Listed','Unknown']],
+ ['meshtastic','Meshtastic',['Supported','Other protocol','Unknown']],
+ ['type','Connection',['Hybrid','Cellular','Direct','Data']],
  ['features','Features',['Cellular PTT','SIM mentioned','Own SIM','DMR','Android','Wi-Fi','UHF','VHF']],
  ['cost','500 each',['Up to $50','Up to $40']],
  ['factory','Supplier updates',['Tracked','Active','Priced','Reply received','Alibaba Messenger','Email replies','Awaiting reply','Original three','Closed','Listing only']]
 ]
 const shortcuts=[
+ ['GPS programming',{repeaters:'GPS examples'}],
+ ['LoRa',{lora:'Listed'}],['Meshtastic',{meshtastic:'Supported'}],
  ['GMRS + marine + LTE',{g:'Range or grant',m:'Range fits',lte:'Listed'}],
  ['GPS + LTE',{gps:'Listed or optional',lte:'Listed'}],
  ['Auto repeaters',{repeaters:'Onboard auto'}],['AM + FM',{broadcast:'AM + FM'}],['Supplier updates',{factory:'Tracked'}],['Quoted prices',{factory:'Priced'}],['Alibaba replies',{factory:'Alibaba Messenger'}]
@@ -143,9 +152,10 @@ function filters(){
   <div class="facets secondary" hidden>${choices.slice(6).map(selectBox).join('')}</div>
  </form>
  <details class="guide"><summary>How to read the filters</summary>
+ <p>LoRa carries small amounts of data over long distances using little power. Meshtastic is one way to use LoRa for messages and position sharing. A LoRa label alone gives no assurance of compatibility. “Other protocol” means the maker specifies a different system. “Unknown” means no model-specific evidence. Data devices and digital-only voice sets have their own labels.</p>
  <p>Filter supplier replies by email or Alibaba Messenger. Each entry shows the latest verified source for that version. “Original three” shows the initial GPS requests. “Closed” keeps past evaluations visible. “Listing only” is a dated reference with no matched conversation. Sample and volume tiers are USD per radio. Batch totals and starting prices appear separately. The listing price is a separate reference. “Auto GMRS” requires an explicit onboard software path to load nearby GMRS repeaters. A factory change or an external device is listed separately.</p>
  <p>Hybrid combines direct radio with cellular push-to-talk. Cellular uses a network. Direct works without one. An LTE listing does not guarantee service in every country. “4G claim” means the listing says 4G without confirming LTE for that version.</p>
- <p>“Range fits” means the advertised band spans the target frequencies. GMRS uses 462 and 467 MHz. U.S. marine VHF voice channels fall in the 156 to 162 MHz region. Check both sides of duplex channels, analog voice, transmit limits and U.S. authorization. “Certified” indicates a matching GMRS grant. “RX only” means receive only. “Variant” needs a band or model check.</p>
+ <p>“Range fits” means the advertised band spans the target frequencies. GMRS uses 462 and 467 MHz. U.S. marine VHF voice channels fall in the 156 to 162 MHz region. Check both sides of duplex channels, analog voice, transmit limits and U.S. authorization. “Certified” indicates a matching GMRS grant. “Digital only” includes the frequency range but uses a different voice protocol. “RX only” means receive only. “Variant” needs a band or model check.</p>
  <p>Automatic repeater programming uses GPS to load nearby repeaters directly on the radio. The PREPPER 1 example covers amateur repeaters. Phone-assisted programming requires another device. GPS tracking and manual programming do not count as automatic. AM refers to medium-wave broadcast stations, excluding aviation. FM refers to broadcast reception.</p>
  <p>${link('https://www.law.cornell.edu/cfr/text/47/95.1763','GMRS channels')} · ${link('https://navcen.uscg.gov/us-vhf-channel-information','Marine channels')}</p></details>`
 }
@@ -154,8 +164,14 @@ function more(btn,open=$('.secondary').hidden){
 }
 function preset(index){
  const set=shortcuts[index]?.[1]||{}
- $('#filters').reset()
- for(const [k,v] of Object.entries(set))$('#'+k).value=v
+ if(set.lora||set.meshtastic){
+   const [[k,v]]=Object.entries(set), field=$('#'+k)
+   field.value=field.value===v?'':v
+   more($('.extra'),true)
+ }else{
+   $('#filters').reset()
+   for(const [k,v] of Object.entries(set))$('#'+k).value=v
+ }
  grid()
 }
 function syncFilters(){
@@ -170,7 +186,7 @@ function syncFilters(){
  if(url.href!==location.href&&/^https?:$/.test(url.protocol))history.replaceState(null,'',url)
  document.querySelectorAll('.presets button:not(.extra)').forEach((el,i)=>{
    const spec=shortcuts[i][1]
-   el.setAttribute('aria-pressed',String(choices.every(([k])=>f[k]===(spec[k]||''))))
+   el.setAttribute('aria-pressed',String(spec.lora||spec.meshtastic?Object.entries(spec).every(([k,v])=>f[k]===v):choices.every(([k])=>f[k]===(spec[k]||''))))
  })
 }
 function matches(r) {
@@ -178,12 +194,12 @@ function matches(r) {
  const quote=quoteFor(r)
  if(f.factory && !tracking(r,f.factory))return false
  const words=[r[1]==='LTE-DR880UV'?'Kydera':'',r[0],r[1],r[2],r[11],r[12],r[14],cat(r),b.range,b.g==='Certified'?b.service:''].join(' ').toLowerCase()
- const tags=[quote?.customerSim==='Supported'?'Own SIM':'',b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
+ const tags=[quote?.customerSim==='Supported'?'Own SIM':'',['Cellular','Hybrid'].includes(b.mode)?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
   ...['DMR','Android','UHF','VHF'].filter(v=>words.includes(v.toLowerCase())||(v==='UHF'&&isMatch(b.g))||(v==='VHF'&&isMatch(b.m))),
   /wi-?fi/i.test(words)||['HX T95','T95'].includes(r[1])?'Wi-Fi':'']
- const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',!['Unknown','Unavailable'].includes(b.gps)?'GPS':'',b.broadcast,b.repeaters,...supplierFeatures(quote),quote?.software,quote?.ptt,quote?.access,quote?.gps==='Unavailable'?'':quote?.condition,quote?.stock].join(' ').toLowerCase()
- const groups={'Range or grant':['Certified','Range fits'],'Listed or optional':['Optional','Listed'],'LTE or 4G':['Listed','4G claim'],'Onboard auto':['Auto · amateur','Auto GMRS'],'AM reception':['AM + FM','AM'],'FM reception':['FM','AM + FM']}
- return (!f.type||f.type===b.mode) && choices.slice(0,6).every(([k])=>!f[k]||(groups[f[k]]||[f[k]]).includes(b[k])) &&
+ const search=[words,...tags,r[1]==='PREPPER 1'?'Prepper One CS7000-M17 Plus':'',b.lora==='Listed'?'LoRa':'',b.meshtastic==='Supported'?'Meshtastic':'',isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',!['Unknown','Unavailable'].includes(b.gps)?'GPS':'',b.broadcast,b.repeaters,...supplierFeatures(quote),quote?.software,quote?.ptt,quote?.access,quote?.gps==='Unavailable'?'':quote?.condition,quote?.stock].join(' ').toLowerCase()
+ const groups={'GPS examples':['Auto · amateur','Phone-assisted','Auto GMRS'],'Range or grant':['Certified','Range fits','Digital only'],'Listed or optional':['Optional','Listed'],'LTE or 4G':['Listed','4G claim'],'Onboard auto':['Auto · amateur','Auto GMRS'],'AM reception':['AM + FM','AM'],'FM reception':['FM','AM + FM']}
+ return (!f.type||f.type===b.mode) && choices.slice(0,8).every(([k])=>!f[k]||(groups[f[k]]||[f[k]]).includes(b[k])) &&
   (!f.features||tags.includes(f.features))&&(!f.cost||(perRadio(r,2)!=null&&perRadio(r,2)<=Number(f.cost.slice(-2))))&&
   (f.q||'').trim().toLowerCase().split(/\s+/).every(t=>search.includes(t))
 }
