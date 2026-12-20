@@ -148,5 +148,15 @@ const factoryQuotes = {
     "date": "2026-11-30",
     "condition": "Integration declined",
     "closed": true
+  },
+  "108106108186": {
+    "gps": "Unavailable",
+    "software": "Unverified",
+    "access": "Readback unverified",
+    "lte": "Listed",
+    "gmrsGrant": "Unverified",
+    "condition": "GPS version unavailable",
+    "date": "2026-12-15",
+    "source": "Alibaba"
   }
 };

@@ -1,7 +1,7 @@
 // Dec 14 listing snapshot. Frequency matches do not imply channel implementation.
 const profiles = {
- M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','The M9 lists XINPOC and analog UHF. The range covers GMRS frequencies. Confirm transmit limits, SIM support and U.S. network bands.'],
- HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','The title says HX938 and 400-480 MHz. The table says 400-520 MHz. Both cover GMRS frequencies. Verify the label.'],
+ M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','The listed UHF range includes GMRS frequencies. The supplier cites Part 90. A GMRS grant and live channel control remain unverified. The proposed LA version lists LTE bands 2, 3, 4, 5, 7, 8, 28 and 66. Carrier compatibility needs testing.'],
+ HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','The supplier describes the HP938 as GPS capable. The HX938 listing has a different model name. GPS on this specific version remains unverified.'],
  HP998:['Hybrid','VHF + UHF','Endpoints unknown','Unknown','Unknown','Variant','Both bands appear in the title. Get the channel table for the selected version.'],
  'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both analog bands, LTE and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
  T95:['Hybrid','UHF','Endpoints unknown','Unknown','Unknown','Listed','The title lists UHF and SIM. The specification table covers cellular service only.'],
@@ -43,6 +43,8 @@ function tracking(r,choice){
  case 'Active':return q&&!q.closed
  case 'Priced':return hasPrice(q)&&!q.closed&&[...tierKeys,'batch','starting'].some(k=>(q[k]||k==='batch'&&q.batchTotal)&&!expired(q,k))
  case 'Reply received':return q&&q.date
+ case 'Alibaba Messenger':return q?.source==='Alibaba'&&q.date
+ case 'Email replies':return q&&q.date&&q.source!=='Alibaba'
  default:return quoteGroup(r)===choice
  }
 }
@@ -120,12 +122,12 @@ const choices = [
  ['type','Connection',['Hybrid','Cellular','Direct']],
  ['features','Features',['Cellular PTT','SIM mentioned','Own SIM','DMR','Android','Wi-Fi','UHF','VHF']],
  ['cost','500 each',['Up to $50','Up to $40']],
- ['factory','Supplier updates',['Tracked','Active','Priced','Reply received','Awaiting reply','Original three','Closed','Listing only']]
+ ['factory','Supplier updates',['Tracked','Active','Priced','Reply received','Alibaba Messenger','Email replies','Awaiting reply','Original three','Closed','Listing only']]
 ]
 const shortcuts=[
  ['GMRS + marine + LTE',{g:'Range or grant',m:'Range fits',lte:'Listed'}],
  ['GPS + LTE',{gps:'Listed or optional',lte:'Listed'}],
- ['Auto repeaters',{repeaters:'Onboard auto'}],['AM + FM',{broadcast:'AM + FM'}],['Supplier updates',{factory:'Tracked'}],['Quoted prices',{factory:'Priced'}]
+ ['Auto repeaters',{repeaters:'Onboard auto'}],['AM + FM',{broadcast:'AM + FM'}],['Supplier updates',{factory:'Tracked'}],['Quoted prices',{factory:'Priced'}],['Alibaba replies',{factory:'Alibaba Messenger'}]
 ]
 const filterValues={}
 const params=new URLSearchParams(location.search)
@@ -141,7 +143,7 @@ function filters(){
   <div class="facets secondary" hidden>${choices.slice(6).map(selectBox).join('')}</div>
  </form>
  <details class="guide"><summary>How to read the filters</summary>
- <p>Supplier updates covers the radio conversations on this desk. “Original three” shows the initial GPS requests. “Closed” keeps past evaluations visible. “Listing only” is a dated reference with no matched conversation. Sample and volume tiers are USD per radio. Batch totals and starting prices appear separately. The listing price is a separate reference. “Auto GMRS” requires an explicit onboard software path to load nearby GMRS repeaters. A factory change or an external device is listed separately.</p>
+ <p>Filter supplier replies by email or Alibaba Messenger. Each entry shows the latest verified source for that version. “Original three” shows the initial GPS requests. “Closed” keeps past evaluations visible. “Listing only” is a dated reference with no matched conversation. Sample and volume tiers are USD per radio. Batch totals and starting prices appear separately. The listing price is a separate reference. “Auto GMRS” requires an explicit onboard software path to load nearby GMRS repeaters. A factory change or an external device is listed separately.</p>
  <p>Hybrid combines direct radio with cellular push-to-talk. Cellular uses a network. Direct works without one. An LTE listing does not guarantee service in every country. “4G claim” means the listing says 4G without confirming LTE for that version.</p>
  <p>“Range fits” means the advertised band spans the target frequencies. GMRS uses 462 and 467 MHz. U.S. marine VHF voice channels fall in the 156 to 162 MHz region. Check both sides of duplex channels, analog voice, transmit limits and U.S. authorization. “Certified” indicates a matching GMRS grant. “RX only” means receive only. “Variant” needs a band or model check.</p>
  <p>Automatic repeater programming uses GPS to load nearby repeaters directly on the radio. The PREPPER 1 example covers amateur repeaters. Phone-assisted programming requires another device. GPS tracking and manual programming do not count as automatic. AM refers to medium-wave broadcast stations, excluding aviation. FM refers to broadcast reception.</p>
@@ -179,7 +181,7 @@ function matches(r) {
  const tags=[quote?.customerSim==='Supported'?'Own SIM':'',b.mode!=='Direct'?'Cellular PTT':'',/\bsim\b/i.test(r[14])||['HX T95','HX-K300s','LTE-DR880UV','IP-MX5','PO26601'].includes(r[1])?'SIM mentioned':'',
   ...['DMR','Android','UHF','VHF'].filter(v=>words.includes(v.toLowerCase())||(v==='UHF'&&isMatch(b.g))||(v==='VHF'&&isMatch(b.m))),
   /wi-?fi/i.test(words)||['HX T95','T95'].includes(r[1])?'Wi-Fi':'']
- const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',b.gps!=='Unknown'?'GPS':'',b.broadcast,b.repeaters,...supplierFeatures(quote),quote?.software,quote?.ptt,quote?.access,quote?.condition,quote?.stock].join(' ').toLowerCase()
+ const search=[words,...tags,isMatch(b.g)?'GMRS':'',isMatch(b.m)?'Marine VHF':'',b.lte==='Listed'?'LTE':'',!['Unknown','Unavailable'].includes(b.gps)?'GPS':'',b.broadcast,b.repeaters,...supplierFeatures(quote),quote?.software,quote?.ptt,quote?.access,quote?.gps==='Unavailable'?'':quote?.condition,quote?.stock].join(' ').toLowerCase()
  const groups={'Range or grant':['Certified','Range fits'],'Listed or optional':['Optional','Listed'],'LTE or 4G':['Listed','4G claim'],'Onboard auto':['Auto · amateur','Auto GMRS'],'AM reception':['AM + FM','AM'],'FM reception':['FM','AM + FM']}
  return (!f.type||f.type===b.mode) && choices.slice(0,6).every(([k])=>!f[k]||(groups[f[k]]||[f[k]]).includes(b[k])) &&
   (!f.features||tags.includes(f.features))&&(!f.cost||(perRadio(r,2)!=null&&perRadio(r,2)<=Number(f.cost.slice(-2))))&&
