@@ -1,7 +1,7 @@
 // Dec 14 listing snapshot. Frequency matches do not imply channel implementation.
 const profiles = {
- M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','The listed UHF range includes GMRS frequencies. The supplier cites Part 90. A GMRS grant and live channel control remain unverified. The proposed LA version lists LTE bands 2, 3, 4, 5, 7, 8, 28 and 66. Carrier compatibility needs testing.'],
- HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','The supplier describes the HP938 as GPS capable. The HX938 listing has a different model name. GPS on this specific version remains unverified.'],
+ M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','Hongying lists the HONGXUN M9 at 400-470 MHz. The range includes GMRS frequencies. The supplier cites Part 90. A GMRS grant and live channel control remain unverified. The proposed LA version lists LTE bands 2, 3, 4, 5, 7, 8, 28 and 66. Carrier compatibility needs testing.'],
+ HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','Hongying lists HP938 and HX938 separately. The supplier offers GPS on HP938. GPS on the advertised HX938 remains unverified.'],
  HP998:['Hybrid','VHF + UHF','Endpoints unknown','Unknown','Unknown','Variant','Both bands appear in the title. Get the channel table for the selected version.'],
  'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both analog bands, LTE and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
  T95:['Hybrid','UHF','Endpoints unknown','Unknown','Unknown','Listed','The title lists UHF and SIM. The specification table covers cellular service only.'],

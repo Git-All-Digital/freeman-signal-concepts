@@ -108,11 +108,13 @@ function go(i){
  tab=i;nav()
  const loc=new URL(location.href)
  if(i===2)loc.searchParams.set('view','Suppliers')
+ else if(i===3)loc.searchParams.set('view','Evidence')
  else loc.searchParams.delete('view')
+ if(i!==3)loc.searchParams.delete('hx')
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=e22d9b5e1f409e" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=1a9edc455add23" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -165,6 +167,7 @@ function detail(s){
  <small>${quoteFor(r)?.source==='Alibaba'&&!hasPrice(quoteFor(r))?'The supplier has not quoted this version. Published prices are listing estimates.':quoteFor(r)?.condition==='GPS included in sample'?'The supplier confirms GPS is included in the sample. Automatic repeater loading remains unverified.':deliveredBundle(quoteFor(r),1)||deliveredBundle(quoteFor(r),2)?'DDP totals include radios, charging cradles and shipping. Unit prices are rounded.':quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
+ ${['108106108186','109813923905','109629620569','109629620570'].includes(s)?'<div class="sources"><a href="?view=Evidence" target="_blank" rel="noopener noreferrer">Compare 14 HONGXUN models and GPS options</a></div>':''}
  <div class="tools">${link(r[13],item?.linkLabel||(item?'Product page':'Product & seller chat'))}${hasSeller(r)?inboxLink():''}${r[15]?link(r[15],'Seller video'):''}
  <button class="dark" onclick="toggle('${s}')">${state.saved.includes(s)?'Remove from compare':'Add to compare'}</button></div>
  <h3>Buying record</h3>
@@ -286,8 +289,86 @@ function inbox(){
  [...new Set(rows.map(r=>r[0]))].map(v=>`<article><h3>${esc(v)}</h3><div class="tools">
  ${ids.map(get).filter(r=>r[0]===v).map(r=>link(r[13],r[1]+' · '+(additions[r[1]]?.linkLabel||(additions[r[1]]?'Product page':r[11])))).join('')}</div></article>`).join('')
 }
+// Curated public catalog references. Keep quoted tiers and tracked marketplace SKUs separate.
+const hxSources = {
+  HP788:['Dealer specifications','https://www.poc-radio.be/product/24177430/hx-hp788-4g-lte-poc-voor-radio-walkie-talkie'],
+  R7:['Dealer specifications','https://www.poc-radio.be/product/23865062/hongxun-r7'],
+  HX938:['Dealer specifications','https://www.poc-radio.be/product/24177368/hx-938-dual-mode-netwerk-uhf-400-480mhz']
+}
+const hxModels = [
+ // Code, single-unit catalog display, published ranges, GPS evidence, purchasing note, filter tags.
+ ['S9','$44','400-520 MHz','Catalog claim','Lowest price here with a GPS claim. The 5G label leaves U.S. LTE bands and private PTT support open.','gps uhf budget'],
+ ['GM8100','$49','136-174 and 400-520 MHz','Unknown','The table lists both bands. The title says UHF. Obtain a channel table for the actual build.','uhf both budget'],
+ ['M9','$53','400-470 MHz','Unavailable','The supplier ruled out onboard GPS, offered firmware customization except for Zello and listed LTE bands for a proposed U.S. build.','uhf budget'],
+ ['R7','$53','UHF in catalog','Supplier claim','A dealer lists VHF and UHF. Confirm whether that matches the GPS version offered by the supplier.','gps budget'],
+ ['GM10','$53','400-520 MHz','Unknown','Listed separately from GM-10. The VHF claim in the title lacks supporting frequencies.','uhf budget 4g'],
+ ['HP938','$56','400-480 MHz','Supplier claim','The supplier recommends this for GPS. The catalog and dealer listing for HX938 describe a different model code.','gps uhf budget'],
+ ['HX938','$63-66','400-480 MHz','Unknown','This is the code in the Alibaba title. Check the label before relying on the HP938 GPS claim.','uhf 4g'],
+ ['GM-10','$65','400-470 MHz','Unknown','The title mentions marine VHF and AM/FM reception. The table lists UHF only. Confirm the actual receiver bands.','uhf broadcast 4g'],
+ ['HP998','$73','VHF and UHF claimed','Variant','Alibaba offers separate versions. Only the option marked With GPS lists it. Confirm the actual frequency limits.','gps 4g'],
+ ['HX968','$86-102','VHF in title','Catalog claim','The table also mentions UHF. Verify both transmit and receive limits on the LTE build.','gps 4g'],
+ ['HP788','$90-102','136-174 and 400-520 MHz','Optional','Strongest evidence here for both ranges and 4G. The dealer lists GPS as an option. Confirm the GPS price and U.S. LTE bands.','gps uhf both 4g'],
+ ['HX788','$90-102','Unspecified','Catalog claim','A separate listing from HP788. The catalog lists 4G and GPS but gives no local frequency range.','gps 4g'],
+ ['HX5800','$95-100','VHF','Catalog claim','Lists 4G, VHF and GPS. Check marine receive coverage and whether a UHF version exists.','gps 4g'],
+ ['HP888','$97','400-470 MHz','Catalog claim','The title mentions dual band and GPS. The frequency table supports UHF only.','gps uhf']
+]
+const hxPicks = [['all','All models'],['budget','Under $60'],['gps','GPS mentioned'],['4g','4G in catalog'],['uhf','GMRS range'],['both','GMRS + marine ranges'],['broadcast','AM/FM mentioned']]
+function hxKeys() {
+ const parts=(new URL(location.href).searchParams.get('hx')||'').split('.')
+ return hxPicks.slice(1).map(r=>r[0]).filter(k=>parts.includes(k))
+}
+function hxCards(keys) {
+ const selected=hxModels.filter(row=>keys.every(k=>row[5].split(' ').includes(k)))
+ if(!selected.length)return '<p class="hx-basis" role="status">No model has evidence for all selected filters. Select All models to start over.</p>'
+ return '<small class="hx-count" role="status">'+selected.length+' of '+hxModels.length+' models · Lowest catalog price first</small>'+
+  selected.map(([code,price,band,gps,note,tags])=>{
+   const external=hxSources[code], review=({M9:['108106108186','Review M9'],HP938:['109813923905','Check listing title'],HP998:['109629620570','View GPS option']})[code]
+   const actions=[external?link(external[1],external[0]):'',review?'<button type="button" data-review="'+review[0]+'">'+review[1]+'</button>':'']
+   return '<div class="hx-row"><div><b>'+esc(code)+'</b><strong>'+esc(price)+'</strong></div><div><b>'+esc(band)+'</b><small>GPS · '+esc(gps)+(tags.split(' ').includes('4g')?' · 4G':'')+'</small></div><div>'+esc(note)+(actions.some(Boolean)?'<div class="hx-actions">'+actions.join('')+'</div>':'')+'</div></div>'
+  }).join('')
+}
+function hxPanel(){
+ const keys=hxKeys()
+ return '<article id="hongxun" aria-labelledby="hx-title"><span class="cap">Hongying Electronic Technology · Dec 20, 2026</span>'+
+  '<h2 id="hx-title">HONGXUN dual-mode shortlist</h2>'+
+  '<p>Start with the <b>S9</b> for low-cost GPS and the <b>HP788</b> for both frequency ranges. Confirm the GPS option on the exact unit. The <b>M9</b> has no onboard GPS.</p>'+
+  '<p class="hx-basis">Single-unit catalog prices in USD. Shipping, U.S. configuration and customization costs remain open. A range match shows frequency overlap only. U.S. transmit approvals and GPS-based repeater programming remain unverified for these models.</p>'+
+  '<small class="hx-hint">Combine filters to narrow the list. The link saves your selection.</small>'+
+  '<div class="hx-filter" role="group" aria-label="Filter HONGXUN references">'+hxPicks.map(([value,title])=>'<button aria-pressed="'+(value==='all'?!keys.length:keys.includes(value))+'" data-hx="'+value+'">'+title+'</button>').join('')+'</div>'+
+  '<div class="hx-list">'+hxCards(keys)+'</div>'+
+  '<div class="hx-foot"><small>Source · HONGXUN manufacturer catalog at www.hxkjradio.com, dual-mode series. We reviewed 14 of 23 models in detail. Dealer specifications may describe other regional builds.</small><button id="hx-export">Download 14 references</button></div></article>'
+}
+function bindHx(){
+ const panel=$('#hongxun')
+ panel.addEventListener('click',e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  if(btn.dataset.review){detail(btn.dataset.review);return}
+  if(btn.dataset.hx){
+   const key=btn.dataset.hx
+   const opts=[...panel.querySelectorAll('[data-hx]')]
+   const keys=key==='all'?[]:opts.slice(1).filter(opt=>(opt===btn)!==(opt.getAttribute('aria-pressed')==='true')).map(opt=>opt.dataset.hx)
+   for(const opt of opts)opt.setAttribute('aria-pressed',String(opt.dataset.hx==='all'?!keys.length:keys.includes(opt.dataset.hx)))
+   panel.querySelector('.hx-list').innerHTML=hxCards(keys)
+   const loc=new URL(location.href)
+   if(keys.length)loc.searchParams.set('hx',keys.join('.'))
+   else loc.searchParams.delete('hx')
+   if(/^https?:$/.test(loc.protocol))history.replaceState(null,'',loc)
+  }else if(btn.id==='hx-export'){
+   const data=[['Model','Single-unit catalog reference USD','Frequency evidence','GPS','4G in manufacturer catalog','Qualification note','Catalog source','Observed','Dealer reference'],
+     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note,'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
+   const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
+   a.download='hongxun-catalog-references-2026-12-20.csv'
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+ })
+}
+
 function docs(){
- main.innerHTML+=`<article><h3>Product records</h3><p><a href="catalog.csv?v=e22d9b5e1f409e" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=1a9edc455add23" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}
@@ -296,6 +377,7 @@ function docs(){
  ${link('https://fccid.io/2BG24T95','T95 filing')}
  ${link('https://navcen.uscg.gov/us-vhf-channel-information','U.S. marine channels')}</div>Match the FCC ID on the actual U.S. unit before relying on a listing.</article>
  ${Object.entries(additions).map(([model,o])=>`<article><h3>${model}</h3><div class="sources">${o.sources.map(([label,url])=>link(url,label)).join('')}</div></article>`).join('')}`
+ bindHx()
 }
-function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The current catalog includes '+new Set(rows.filter(hasSeller).map(r=>r[11])).size+' Alibaba listings across '+rows.filter(hasSeller).length+' variants. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Each supplier update is matched to a specific variant. Current buyer API access covers products and orders. Chat history is checked in Messenger. Previews never count as quotes. Listing-only prices remain dated references. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
-go(params.get('view')==='Suppliers'?2:0)
+function api(){main.innerHTML+='<article><h3>Alibaba buyer API</h3><p>December 14, 2026 · 397 distinct search results including unrelated products. The current catalog includes '+new Set(rows.filter(hasSeller).map(r=>r[11])).size+' Alibaba listings across '+rows.filter(hasSeller).length+' variants. Product details supply seller identities, SKU tiers, photos and videos.</p><p>Freight estimates to Tennessee repeated across 1, 100 and 500 units on seven offers. A Dec 20 check on HP998 also returned the same amount at all three quantities. Get a delivered quote before using those numbers at volume. The BQ-889 sample uses a US economy estimate.</p><p>For a refresh, request an updated snapshot by product and SKU ID. The private buyer connection can also check inventory and track existing orders. Each supplier update is matched to a specific variant. Current buyer API access covers products and orders. Chat history is checked in Messenger. Previews never count as quotes. Listing-only prices remain dated references. Reload the page for updates. The page itself cannot access mail, contact vendors or place orders.</p></article>';calculator()}
+go(params.get('view')==='Suppliers'?2:params.get('view')==='Evidence'?3:0)
