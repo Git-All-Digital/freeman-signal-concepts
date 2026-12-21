@@ -72,7 +72,10 @@ function deliveredBundle(q,i){
 function supplierFeatures(q){
  if(!q)return []
  return [q.usLte&&'U.S. LTE bands '+q.usLte,
-   q.roaming&&'Roaming uses preprogrammed channels only',q.hosting,
+   q.roaming&&(q.customization==='LTE server proposal'?'Stock roaming uses saved channels only':'Roaming uses preprogrammed channels only'),
+   q.customization==='LTE server proposal'&&'Kydera proposes custom firmware that uses GPS and an LTE server to select a nearby repeater',
+   q.customization==='LTE server proposal'&&'Offline use, split tones and third-party control remain unverified',
+   q.customization==='LTE server proposal'&&'Prices cover the stock radio',q.hosting,
    q.customerSim==='Supported'&&'Bring your own SIM',q.coordinates==='Available'&&'GPS coordinates available',
    q.customization==='Review at 500'&&'Customization open for discussion at 500 units'].filter(Boolean)
 }
