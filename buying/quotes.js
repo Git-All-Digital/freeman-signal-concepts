@@ -75,13 +75,17 @@ const factoryQuotes = {
     "stockDate": "2026-12-19"
   },
   "bqh18-bm": {
-    "date": "2026-12-14",
+    "date": "2026-12-20",
     "batchTotal": 165,
     "batchSize": 2,
-    "batchDate": "2026-12-14",
+    "batchDate": "2026-12-20",
     "moq": 2,
-    "condition": "Freight terms pending",
-    "annual": 0
+    "condition": "GPS build unconfirmed",
+    "annual": 0,
+    "batchTerms": "DDP",
+    "batchCarrier": "UPS Express",
+    "ptt": "Documentation pending",
+    "volumeBasis": "Hardware only"
   },
   "bq889-direct": {
     "date": "2026-12-07",

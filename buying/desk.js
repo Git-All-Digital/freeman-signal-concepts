@@ -42,8 +42,14 @@ function validityNotes(q,i){
   notes.push('Recheck shipping before using this total')
  return notes
 }
+function batchNotes(q,detail){
+ const notes=[]
+ if(q.batchTerms) notes.push([q.batchCarrier,q.batchTerms].filter(Boolean).join(' · '))
+ if(detail && q.batchTerms==='DDP') notes.push('Freight, duties and taxes included')
+ return notes
+}
 function extrasFor(q){
- const items=[q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?(q.deliveryBasis==='Sample'?'Sample arrival ':'Arrival ')+q.delivery:'',q.moq?'MOQ '+q.moq:'',stockNote(q),q.condition,q.access,q.ptt]
+ const items=[q.sample&&q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?(q.deliveryBasis==='Sample'?'Sample arrival ':'Arrival ')+q.delivery:'',q.moq?'MOQ '+q.moq:'',stockNote(q),q.condition,q.access,q.ptt]
  return items.filter(Boolean).join(' · ')
 }
 function tierNotes(q,i,full){
@@ -66,6 +72,13 @@ function tierNotes(q,i,full){
 const noteLines=lines=>lines.map(t=>'<small>'+esc(t)+'</small>').join('')
 function factoryPrices(r,q,detail=false){
  const cells=['Sample','100 each','500 each'].map((label,i)=>{
+  if(!i && !q.sample && q.batchTotal){
+   const shown=expired(q,'batch')?'<span class="muted">Expired</span>':'<b>'+money(q.batchTotal)+'</b>'
+   const lines=batchNotes(q,detail)
+   if(detail && q.batchDate) lines.push('Quoted '+q.batchDate)
+   if(q.batchExpires) lines.push('Through '+q.batchExpires)
+   return '<div><small>'+q.batchSize+' radios total</small>'+shown+noteLines(lines)+'</div>'
+  }
   const p=priceAt(r,i),k=tierKeys[i],until=q[k+'Expires']||q.expires
   const note=detail&&p!=null?[q[k+'Date']?'Quoted '+q[k+'Date']:'',until?'Through '+until:''].filter(Boolean).join(' · '):''
   return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':q.closed?'N/A':'Pending')+'</span>':'<b>'+money(p)+'</b>'+noteLines([tierBasis(q,i),...tierNotes(q,i,detail)])}${note?'<small>'+note+'</small>':''}</div>`
@@ -115,7 +128,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=ed6dc7fb2299f7" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=2cfa1b45f86486" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -180,7 +193,7 @@ function detail(s){
  <div class="gallery">${item?.profile?'':visuals(r,true)}</div>
  ${coverage(r,true)}<p>${esc(r[14])}</p>
  ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r,true)}
- <small>${quoteFor(r)?.source==='Alibaba'&&!hasPrice(quoteFor(r))?'The supplier has not quoted this version. Published prices are listing estimates.':quoteFor(r)?.condition==='GPS included in sample'?'The supplier confirms GPS is included in the sample. Automatic repeater loading remains unverified.':deliveredBundle(quoteFor(r),1)||deliveredBundle(quoteFor(r),2)?'DDP totals include radios, charging cradles and shipping. Unit prices are rounded.':quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
+ <small>${quoteFor(r)?.source==='Alibaba'&&!hasPrice(quoteFor(r))?'The supplier has not quoted this version. Published prices are listing estimates.':quoteFor(r)?.condition==='GPS included in sample'?'The supplier confirms GPS is included in the sample. Automatic repeater loading remains unverified.':deliveredBundle(quoteFor(r),1)||deliveredBundle(quoteFor(r),2)?'DDP totals include radios, charging cradles and shipping. Unit prices are rounded.':quoteFor(r)?.volumeBasis==='Hardware only'?'Volume prices exclude freight, duties and taxes. Delivered totals are pending.':quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
  <p>${esc(r[10])}</p>
  ${['108106108186','109813923905','109629620569','109629620570'].includes(s)?'<div class="sources"><a href="?view=Evidence" target="_blank" rel="noopener noreferrer">Compare 14 HONGXUN models and GPS options</a></div>':''}
@@ -255,7 +268,7 @@ function supplierCell(r,q,index){
  }
  const basis=batch?'For '+q.batchSize+' units':tierBasis(q,index)
  const quoted=q[key+'Date'], until=q[key+'Expires']||q.expires
- const details=[basis,...(batch?[]:tierNotes(q,index,true)),quoted&&'Quoted '+quoted,until&&'Through '+until].filter(Boolean)
+ const details=[basis,...(batch?batchNotes(q,true):tierNotes(q,index,true)),quoted&&'Quoted '+quoted,until&&'Through '+until].filter(Boolean)
  return '<td>'+money(price)+noteLines(details)+'</td>'
 }
 
@@ -296,7 +309,7 @@ function summaryRows(){
  <div class="tools"><a href="?factory=Alibaba+Messenger">Alibaba replies</a><a href="?factory=Email+replies">Email replies</a></div>
  <small>USD per radio unless a batch size is shown. Each price has its own quote date.</small>
  <table><thead><tr><th>Model and supplier</th><th>Latest evidence</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
- ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${noteLines(q.closed?['Closed']:[stockNote(q),q.condition||(!q.stock&&q.ptt)].filter(Boolean))}</td>
+ ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${noteLines(q.closed?['Closed']:[stockNote(q),q.condition||(!q.stock&&q.ptt),q.volumeBasis==='Hardware only'&&'Volume quotes cover hardware only'].filter(Boolean))}</td>
  ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}${noteLines([q.access,...supplierFeatures(q),q.gmrsGrant==='Supplier reports none'&&'Supplier reports no GMRS certification'].filter(Boolean))}</td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
@@ -384,7 +397,7 @@ function bindHx(){
 }
 
 function docs(){
- main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=ed6dc7fb2299f7" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=2cfa1b45f86486" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

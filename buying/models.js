@@ -199,14 +199,14 @@ Object.assign(additions, {
   "BQ-H18 BM": {
     "key": "bqh18-bm",
     "maker": "BinQi",
-    "variant": "U.S. Android build · no SIM",
+    "variant": "U.S. Android build · SIM not included",
     "listing": "https://us.binqiradio.com/products/bq-h18",
     "linkLabel": "Model family",
     "price": null,
     "photo": null,
-    "note": "GPS is an extra module. The two-unit offer does not establish that GPS is fitted. Confirm freight terms and press and release behavior while PIN-locked.",
-    "text": "U.S. Android build · no SIM · BinQi",
-    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "note": "GPS is optional. The two-unit quote leaves GPS unspecified. App control of the talk button with the screen locked still needs verification.",
+    "text": "U.S. Android build · SIM not included · BinQi",
+    "buying": "Check the firmware build and GPS option. The radios ship without SIM cards. Cellular service requires a SIM.",
     "sources": [
       [
         "Model family",
