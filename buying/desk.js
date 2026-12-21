@@ -128,7 +128,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=d676cae6d67d18" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=69bcc634682c07" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -397,7 +397,7 @@ function bindHx(){
 }
 
 function docs(){
- main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=d676cae6d67d18" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=69bcc634682c07" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

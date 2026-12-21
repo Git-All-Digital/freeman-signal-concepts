@@ -97,7 +97,7 @@ const factoryQuotes = {
     "ptt": "Locked Wi-Fi voice reported"
   },
   "s380-integrated": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "sample": 374.95,
     "sampleTerms": "Shipped pre-tax",
     "sampleDate": "2026-12-01",
@@ -110,7 +110,8 @@ const factoryQuotes = {
     "at500Date": "2026-12-16",
     "annual": 0,
     "stock": "U.S. stock reported",
-    "condition": "Build pending"
+    "condition": "Android 13 shown, build partly visible",
+    "ptt": "App test pending"
   },
   "s380-sidewalk": {
     "date": "2026-11-30",
