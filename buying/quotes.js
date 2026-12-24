@@ -1,6 +1,11 @@
 const factoryQuotes = {
   "ip-mx5": {},
-  "kg-v55": {},
+  "kg-v55": {
+    "software": "Not supported",
+    "access": "Saved memories only",
+    "coordinates": "Unavailable",
+    "date": "2026-12-24"
+  },
   "11728629855": {
     "sample": 273,
     "sampleTerms": "DDP",

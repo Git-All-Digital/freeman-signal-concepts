@@ -14,7 +14,7 @@ const additions = {
     maker:'Wouxun', variant:'Wideband version', key:'kg-v55', photo:'kg-v55.jpg',
     listing:'https://www.wouxunshop.com/WOUXUN-KG-V55-4G-LTE-VHF-UHF-Portable-Two-Way-Radio-With-ROIP-Cross-Band-Repeater-Real-PTT-p3167486.html',
     price:145, text:'Dual-band analog handheld with LTE, RealPTT and 76-108 MHz FM broadcast receive.',
-    note:'The factory lists two wideband options and a narrower amateur version. Only the wideband versions span both targets. Manual repeater shift is documented. Automatic loading and GPS remain unverified.',
+    note:'The factory lists two wideband options and a narrower amateur version. Only the wideband versions span both targets. Manual repeater shift is documented. Wouxun says the stock firmware cannot run our offline repeater app. USB supports charging and programming saved channels only. A computer cannot control push-to-talk or audio, read live GPS or channel data, or verify a temporary channel pair with separate transmit and receive tones. GPS hardware remains unconfirmed.',
     buying:'Confirm the exact version, network bands, platform fees and certification before comparing quotes.',
     sources:[['Specifications and photo · Wouxun','https://www.wouxun.com/radios/KG-V55.aspx']]
   },
