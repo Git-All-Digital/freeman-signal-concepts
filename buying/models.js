@@ -88,7 +88,7 @@ Object.assign(additions, {
     "linkLabel": "Product page",
     "price": null,
     "photo": "ap200c.jpg",
-    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "note": "GLOHE says the AP200C costs the least of the three. No prices were quoted. GPS is optional. GLOHE reports built-in repeater functions. Its software sets radio parameters and cellular push-to-talk accounts. GLOHE offers no open API or SDK for our app to switch repeaters in real time.",
     "text": "Dual nano SIM slots, LTE push-to-talk and analog UHF. GLOHE ties location reporting to the platform configuration.",
     "buying": "Verify the GPS option and platform version on the U.S. unit.",
     "sources": [
@@ -116,7 +116,7 @@ Object.assign(additions, {
     "linkLabel": "Product page",
     "price": null,
     "photo": "ap260c.png",
-    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "note": "GPS is optional. GLOHE reports built-in repeater functions. Its software sets radio parameters and cellular push-to-talk accounts. GLOHE offers no open API or SDK for our app to switch repeaters in real time.",
     "text": "Two nano SIM slots, LTE push-to-talk and analog UHF. The product page names RealPTT and XIN POC Global.",
     "buying": "The title says 2 W and the specification gives a 3 W ceiling. Confirm the power on the offered U.S. model.",
     "sources": [
@@ -144,7 +144,7 @@ Object.assign(additions, {
     "linkLabel": "Product page",
     "price": null,
     "photo": "ap588c.png",
-    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "note": "GPS is optional. GLOHE reports built-in repeater functions. Its software sets radio parameters and cellular push-to-talk accounts. GLOHE offers no open API or SDK for our app to switch repeaters in real time.",
     "text": "LTE Cat 1 bis with a nano SIM slot and up to 5 W on analog UHF. The manufacturer lists RealPTT and XIN POC.",
     "buying": "LTE bands depend on the fitted modem. Check its exact suffix and the GPS option on the U.S. unit.",
     "sources": [

@@ -47,8 +47,9 @@ const factoryQuotes = {
   "ap200c": {
     "gps": "Optional",
     "condition": "GPS and repeater functions reported",
-    "software": "Unverified",
-    "date": "2026-12-25"
+    "software": "Not supported",
+    "date": "2026-12-25",
+    "access": "No third-party access"
   },
   "dr7610s": {},
   "k52s": {
@@ -177,13 +178,15 @@ const factoryQuotes = {
   "ap260c": {
     "gps": "Optional",
     "condition": "GPS and repeater functions reported",
-    "software": "Unverified",
-    "date": "2026-12-25"
+    "software": "Not supported",
+    "date": "2026-12-25",
+    "access": "No third-party access"
   },
   "ap588c": {
     "gps": "Optional",
     "condition": "GPS and repeater functions reported",
-    "software": "Unverified",
-    "date": "2026-12-25"
+    "software": "Not supported",
+    "date": "2026-12-25",
+    "access": "No third-party access"
   }
 };
