@@ -1,7 +1,7 @@
 // Dec 14 listing snapshot. Frequency matches do not imply channel implementation.
 const profiles = {
- M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','Hongying lists the HONGXUN M9 at 400-470 MHz. The range includes GMRS frequencies. The supplier cites Part 90. A GMRS grant and live channel control remain unverified. The proposed LA version lists LTE bands 2, 3, 4, 5, 7, 8, 28 and 66. Carrier compatibility needs testing.'],
- HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','Hongying lists HP938 and HX938 separately. The supplier offers GPS on HP938. GPS on the advertised HX938 remains unverified.'],
+ M9:['Hybrid','Analog UHF','400-470 MHz','Range fits','Outside range','Unknown','Zhouxun reports 5 W for the U.S. M9. The listing title advertises 10 W. The 400-470 MHz range includes GMRS frequencies. The supplier cites Part 90. A GMRS grant and live channel control remain unverified. The proposed LA version lists LTE bands 2, 3, 4, 5, 7, 8, 28 and 66. Carrier compatibility needs testing. Alibaba Messenger · Manual page read Dec 25, 2026 at 5:10 AM CST.'],
+ HP938:['Hybrid','UHF','400-480 MHz','Range fits','Outside range','Unknown','HP938 and HX938 are separate model codes. Zhouxun says the stock HP938 needs a network and shows location only in Xinpoc. GPS on the advertised HX938 remains unverified. Alibaba Messenger · Manual page read Dec 25, 2026 at 5:10 AM CST.'],
  HP998:['Hybrid','VHF + UHF','Endpoints unknown','Unknown','Unknown','Variant','Both bands appear in the title. Get the channel table for the selected version.'],
  'HX T95':['Hybrid','UHF + possible VHF','136-174 / 400-470 MHz','Range fits','Variant','Optional','The seller photo lists both analog bands, LTE and a single SIM. The title mentions only UHF. Verify VHF on the actual unit.','img/1601498549593-1.jpg'],
  T95:['Hybrid','UHF','Endpoints unknown','Unknown','Unknown','Listed','The title lists UHF and SIM. The specification table covers cellular service only.'],
@@ -143,6 +143,8 @@ const shortcuts=[
 ]
 const filterValues={}
 const params=new URLSearchParams(location.search)
+const lookup=params.get('q')
+if(lookup && rows.some(r=>r[0]===lookup||r[1]===lookup))filterValues.q=lookup
 for(const [k,,opts] of choices)if(opts.includes(params.get(k))) filterValues[k]=params.get(k)
 function selectBox([key,name,opts]){
  return `<label>${name}<select id="${key}" aria-label="${key==='repeaters'?'Auto repeater setup (automatic repeater programming)':name}"><option value="">Any</option>${opts.map(o=>'<option>'+o+'</option>').join('')}</select></label>`
@@ -181,6 +183,7 @@ function syncFilters(){
  const f=filterValues, url=new URL(location.href)
  for(const input of document.querySelectorAll('#filters [id]')){
    f[input.id]=input.value
+   if(input.id==='q' && url.searchParams.get('q')!==input.value)url.searchParams.delete('q')
    if(input.tagName!=='SELECT'||input.id==='sort')continue
    input.classList.toggle('chosen',!!input.value)
    if(input.value)url.searchParams.set(input.id,input.value)

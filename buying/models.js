@@ -83,18 +83,74 @@ Object.assign(additions, {
   "AP200C": {
     "key": "ap200c",
     "maker": "GLOHE",
-    "variant": "U.S. hybrid inquiry",
+    "variant": "Dual SIM · GPS option",
     "listing": "https://www.gloheptt.com/product/ap200c/",
     "linkLabel": "Product page",
     "price": null,
-    "photo": null,
-    "note": "The published UHF range covers GMRS frequencies. Local repeater support, U.S. LTE bands and third-party control still need confirmation.",
-    "text": "U.S. hybrid inquiry · GLOHE",
-    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "photo": "ap200c.jpg",
+    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "text": "Dual nano SIM slots, LTE push-to-talk and analog UHF. GLOHE ties location reporting to the platform configuration.",
+    "buying": "Verify the GPS option and platform version on the U.S. unit.",
     "sources": [
       [
-        "Product page",
+        "Product and photo · GLOHE",
         "https://www.gloheptt.com/product/ap200c/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "400-470 MHz",
+      "Range fits",
+      "Outside range",
+      "Optional"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "AP260C": {
+    "key": "ap260c",
+    "maker": "GLOHE",
+    "variant": "Dual SIM · GPS option",
+    "listing": "https://www.gloheptt.com/product/ap260c/",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": "ap260c.png",
+    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "text": "Two nano SIM slots, LTE push-to-talk and analog UHF. The product page names RealPTT and XIN POC Global.",
+    "buying": "The title says 2 W and the specification gives a 3 W ceiling. Confirm the power on the offered U.S. model.",
+    "sources": [
+      [
+        "Product and photo · GLOHE",
+        "https://www.gloheptt.com/product/ap260c/"
+      ]
+    ],
+    "profile": [
+      "Hybrid",
+      "Analog UHF",
+      "400-470 MHz",
+      "Range fits",
+      "Outside range",
+      "Optional"
+    ],
+    "lte": "Listed",
+    "broadcast": "Unknown"
+  },
+  "AP588C": {
+    "key": "ap588c",
+    "maker": "GLOHE",
+    "variant": "Cat 1 bis · GPS option",
+    "listing": "https://www.gloheptt.com/product/ap588c/",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": "ap588c.png",
+    "note": "GLOHE reports GPS positioning and repeater functions. GPS is optional. Offline access to coordinates, temporary channel selection and separate tone readback remain unverified.",
+    "text": "LTE Cat 1 bis with a nano SIM slot and up to 5 W on analog UHF. The manufacturer lists RealPTT and XIN POC.",
+    "buying": "LTE bands depend on the fitted modem. Check its exact suffix and the GPS option on the U.S. unit.",
+    "sources": [
+      [
+        "Product and photo · GLOHE",
+        "https://www.gloheptt.com/product/ap588c/"
       ]
     ],
     "profile": [

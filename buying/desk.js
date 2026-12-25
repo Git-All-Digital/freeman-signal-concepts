@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),money=v=>'$'
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 4h14v17l-7-5-7 5z','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6','M3 5h7l2 3h9v12H3z','M3 18V6m6 12v-6m6 6V9m6 9V3']
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>',link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>',names=['Catalog','Compare','Suppliers','Documents','API & costs']
 let storage;try{storage=window.localStorage}catch{};const state=JSON.parse(storage?.getItem('fsPublicDesk1')||'{"saved":[],"records":{}}'),save=()=>storage?.setItem('fsPublicDesk1',JSON.stringify(state))
-const order=['PREPPER 1','PO26601','GMRS-PRO','IP-MX5','KG-V55','LTE-DR880UV','UNIWA F400','S380 US','BQ-H18 BM','TD-H9','K52S','AP200C','HP998','WT2','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
+const order=['PREPPER 1','PO26601','GMRS-PRO','IP-MX5','KG-V55','LTE-DR880UV','UNIWA F400','S380 US','BQ-H18 BM','TD-H9','K52S','AP200C','AP260C','AP588C','HP998','WT2','M9','UV-32 Pro','BQ-889','HX T280','T88PLUS']
 const get=id=>rows.find(r=>r[11]===id)
 function rank(id){
  const index=order.indexOf(get(id)[1])
@@ -22,19 +22,21 @@ function priceAt(r,i){
 const inboxLink=()=>link('https://i.alibaba.com/message/messenger.htm','Open Alibaba Messenger')
 // A conversation can identify the model while the marketplace SKU is still ambiguous.
 // Keep these dated observations separate from prices for exact offers.
-const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7 and HP938 · Alibaba Messenger · Manual page read <time datetime="2026-12-23T09:00-06:00">Dec 23, 2026 at 9:00 AM CST</time></small>'
+const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7 and HP938 · Alibaba Messenger · Manual page read <time datetime="2026-12-25T05:10-06:00">Dec 25, 2026 at 5:10 AM CST</time></small>'
 const gpsReply = {
-  date:'2026-12-21',
-  capability:'Zhouxun says the HP938 can load GMRS repeater pairs and tones.',
-  test:'The key test is still open. Can our software use GPS offline to select a nearby repeater, set separate transmit and receive tones, then read back the active settings without rewriting channel memory?',
+  date:'2026-12-25',
+  capability:'The stock HP938 needs a network for location. Only Xinpoc can see the coordinates.',
+  test:'Zhouxun says the radio can store repeater pairs and tones. The supplier offered GPS access for an app test but hasn’t identified the model or confirmed offline operation.',
   grant:'Zhouxun reports Part 90 only for the R7 and HP938. Neither has a confirmed Part 95E GMRS grant.',
-  quote:'Engineering review is pending, along with delivered prices for one U.S. GPS sample and for 100 and 500 units of each model.'
+  quote:'Delivered prices for a GPS sample and for 100 and 500 radios remain open. The supplier reports support for customer SIMs without specifying a model or U.S. carrier.'
 }
 function gpsUpdate(showEvidenceLink){
  const note=gpsReply
  return '<section class="gps-update" aria-label="Zhouxun GPS update">'+
-  '<div class="gps-head"><strong>HP938 repeater programming</strong><span>Supplier reply · '+note.date+'</span></div>'+
-  '<p>'+esc(note.capability)+' '+esc(note.test)+'</p>'+
+  '<div class="gps-head"><strong>HP938 needs a network for location</strong><span>Supplier reply · '+note.date+'</span></div>'+
+  '<p>Only Xinpoc can see the location on the stock HP938. '+esc(note.test)+'</p>'+
+  '<p><b>R7</b> · We still need proof of an offline GPS fix, temporary channel selection and separate tone readback.</p>'+
+  '<p><b>U.S. M9</b> · Zhouxun reports 5 W. The listing advertises 10 W. This model lacks onboard GPS.</p>'+
   '<details><summary>R7 and HP938 certification and pricing</summary><p>'+esc(note.grant)+' '+esc(note.quote)+'</p></details>'+
   '<div class="gps-source">'+zhouxunReview+(showEvidenceLink?'<a href="?view=Evidence&amp;hx=gps#hongxun">Compare GPS models</a>':'')+'</div></section>'
 }
@@ -146,7 +148,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=ec4e091014853e" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=3e87ca0e430012" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -159,7 +161,7 @@ function catalog(){
 }
 function card(r){
  const s=r[12], saved=state.saved.includes(s), item=additions[r[1]]
- return `<div class="card${item?.profile?' supplierCard':''}">
+ return `<div class="card${item?.profile&&!item.photo?' supplierCard':''}">
   <button class="photo" aria-label="Review ${r[1]}" onclick="detail('${s}')">${visuals(r)}</button>
   <span class="tag">${cat(r)}</span>
   <button aria-label="Shortlist ${r[1]}" aria-pressed="${saved}" class="flag ${saved?'saved':''}" onclick="toggle('${s}')">${icon(1)}</button>
@@ -211,9 +213,9 @@ function detail(s){
  const choice=options.length>1?`<select aria-label="Variant" onchange="detail(this.value)">${options.map(x=>`<option value="${x[12]}" ${s===x[12]?'selected':''}>${esc(x[2])}</option>`).join('')}</select>`:esc(r[2])
  dlg.innerHTML=`<div class="line"><span class="cap">${cat(r)}${item?'':' / SKU '+s}</span><button onclick="dlg.close()">Close</button></div>
  <h2>${esc(r[1])}</h2>${esc(r[0])}
- <div class="gallery">${item?.profile?'':visuals(r,true)}</div>
+ <div class="gallery">${item?.profile&&!item.photo?'':visuals(r,true)}</div>
  ${coverage(r,true)}<p>${esc(r[14])}</p>
- ${s==='109813923905'?'<p><b>Check the model code.</b> The supplier described repeater loading on the HP938. This listing has an HX938 title. <a href="?view=Suppliers">Read the GPS update</a>.</p>':''}
+ ${s==='109813923905'?'<p><b>Check the model code.</b> The supplier described a network-dependent HP938. This listing has an HX938 title. <a href="?view=Suppliers">Read the GPS update</a>.</p>':''}
  ${choice}${item?'':' · MOQ '+r[4]+' '+r[3]}${prices(r,true)}
  <small>${quoteFor(r)?.source==='Alibaba'&&!hasPrice(quoteFor(r))?'The supplier has not quoted this version. Published prices are listing estimates.':quoteFor(r)?.condition==='GPS included in sample'?'The supplier confirms GPS is included in the sample. Automatic repeater loading remains unverified.':deliveredBundle(quoteFor(r),1)||deliveredBundle(quoteFor(r),2)?'DDP totals include radios, charging cradles and shipping. Unit prices are rounded.':quoteFor(r)?.volumeBasis==='Hardware only'?'Volume prices exclude freight, duties and taxes. Delivered totals are pending.':quoteFor(r)?'Supplier prices apply to the version shown. Check freight and GPS inclusion separately. Missing tiers are unquoted.':item?(r[5]==null?'No verified price.':'Reference price excludes delivery. Confirm the exact version and current price.') :
   money(r[5])+' goods + '+money(r[6])+' estimated freight. '+(units(r)===2?'All prices per pair. '+money(perRadio(r,0))+' per radio at sample quantity.':'')}</small>
@@ -338,10 +340,10 @@ function summaryRows(){
  return `<article class="scroll updates"><div class="supplierHead"><h3>Supplier updates</h3><div class="tools">${inboxLink()}</div></div>
  <p>Select a model for its quote terms and sources.</p>
  ${gpsUpdate(true)}
- <div class="tools"><a href="?factory=Alibaba+Messenger">Alibaba replies</a><a href="?factory=Email+replies">Email replies</a></div>
+ <div class="tools"><a href="?factory=Alibaba+Messenger">Alibaba replies</a><a href="?factory=Email+replies">Email replies</a><a href="?q=GLOHE">Compare three GLOHE radios</a></div>
  <small>USD per radio unless a batch size is shown. Each price has its own quote date.</small>
  <table><thead><tr><th>Model and supplier</th><th>Latest evidence</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
- ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${noteLines(q.closed?['Closed']:[stockNote(q),q.condition||(!q.stock&&q.ptt),q.volumeBasis==='Hardware only'&&'Volume quotes cover hardware only'].filter(Boolean))}</td>
+ ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${r[12]==='108106108186'?'<small>U.S. model update · 5 W · Dec 25</small>':''}${noteLines(q.closed?['Closed']:[stockNote(q),q.condition||(!q.stock&&q.ptt),q.volumeBasis==='Hardware only'&&'Volume quotes cover hardware only'].filter(Boolean))}</td>
  ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}${noteLines([q.access,...supplierFeatures(q),q.gmrsGrant==='Supplier reports none'&&'Supplier reports no GMRS certification'].filter(Boolean))}</td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
@@ -360,10 +362,10 @@ const hxModels = [
  // Code, single-unit catalog display, published ranges, GPS evidence, purchasing note, filter tags.
  ['S9','$44','400-520 MHz','Catalog claim','Lowest price here with a GPS claim. The 5G label leaves U.S. LTE bands and private PTT support open.','gps uhf budget'],
  ['GM8100','$49','136-174 and 400-520 MHz','Unknown','The table lists both bands. The title says UHF. Obtain a channel table for the actual build.','uhf both budget'],
- ['M9','$53','400-470 MHz','Unavailable','The supplier ruled out onboard GPS and offers custom firmware except for Zello. Verify the power and bands on the exact U.S. build.','uhf budget'],
- ['R7','$53','136-174 and 400-520 MHz in brochure','Supplier claim','The catalog lists UHF. The brochure also lists VHF. Verify the U.S. GPS version and which channels it supports.','gps uhf both budget'],
+ ['M9','$53','400-470 MHz','Unavailable','Zhouxun confirms 5 W for the U.S. M9. The listing advertises 10 W. No onboard GPS. Custom firmware is offered except for Zello.','uhf budget'],
+ ['R7','$53','136-174 and 400-520 MHz in brochure','Supplier claim','The brochure adds VHF to the catalog UHF range. Offline GPS access, channel control and the U.S. build remain unverified.','gps uhf both budget'],
  ['GM10','$53','400-520 MHz','Unknown','Listed separately from GM-10. The VHF claim in the title lacks supporting frequencies.','uhf budget 4g'],
- ['HP938','$56','400-480 MHz','Supplier claim','Zhouxun reports repeater pair and tone loading. Offline GPS selection and active readback remain unverified. Check the HP938 label separately from HX938.','gps uhf budget'],
+ ['HP938','$56','400-480 MHz','Network required','Stock location is limited to Xinpoc. Pair and tone loading is reported. Offline GPS access for our own software remains unproven. Keep HX938 separate.','gps uhf budget'],
  ['HX938','$63-66','400-480 MHz','Unknown','This is the code in the Alibaba title. Check the label before relying on the HP938 GPS claim.','uhf 4g'],
  ['GM-10','$65','400-470 MHz','Unknown','The title mentions marine VHF and AM/FM reception. The table lists UHF only. Confirm the actual receiver bands.','uhf broadcast 4g'],
  ['HP998','$73','VHF and UHF claimed','Variant','Alibaba offers separate versions. Only the option marked With GPS lists it. Confirm the actual frequency limits.','gps 4g'],
@@ -397,7 +399,7 @@ function hxPanel(){
   '<small class="hx-hint">Combine filters to narrow the list. The link saves your selection.</small>'+
   '<div class="hx-filter" role="group" aria-label="Filter HONGXUN references">'+hxPicks.map(([value,title])=>'<button aria-pressed="'+(value==='all'?!keys.length:keys.includes(value))+'" data-hx="'+value+'">'+title+'</button>').join('')+'</div>'+
   '<div class="hx-list">'+hxCards(keys)+'</div>'+
-  '<div class="hx-foot"><small>Source · HONGXUN manufacturer catalog at www.hxkjradio.com, dual-mode series. We reviewed 14 of 23 models in detail. The M9, R7 and HP938 notes include supplier material reviewed on Dec 23. Verify the exact U.S. builds.</small><button id="hx-export">Download 14 references</button></div></article>'
+  '<div class="hx-foot"><small>Source · HONGXUN manufacturer catalog at www.hxkjradio.com, dual-mode series. We reviewed 14 of 23 models in detail. The M9, R7 and HP938 notes include supplier material reviewed on Dec 25. Verify the exact U.S. builds.</small><button id="hx-export">Download 14 references</button></div></article>'
 }
 function bindHx(){
  const panel=$('#hongxun')
@@ -417,7 +419,7 @@ function bindHx(){
    if(/^https?:$/.test(loc.protocol))history.replaceState(null,'',loc)
   }else if(btn.id==='hx-export'){
    const data=[['Model','Single-unit catalog reference USD','Frequency evidence','GPS','4G in manufacturer catalog','Qualification note','Catalog source','Catalog observed','Dealer reference'],
-     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 23, 2026 at 9:00 AM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
+     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 25, 2026 at 5:10 AM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
    const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
@@ -429,7 +431,7 @@ function bindHx(){
 }
 
 function docs(){
- main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=ec4e091014853e" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=3e87ca0e430012" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

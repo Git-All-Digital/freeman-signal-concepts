@@ -44,7 +44,12 @@ const factoryQuotes = {
     "condition": "Amateur directory only"
   },
   "td-h9-gmrs": {},
-  "ap200c": {},
+  "ap200c": {
+    "gps": "Optional",
+    "condition": "GPS and repeater functions reported",
+    "software": "Unverified",
+    "date": "2026-12-25"
+  },
   "dr7610s": {},
   "k52s": {
     "date": "2026-12-07",
@@ -168,5 +173,17 @@ const factoryQuotes = {
     "condition": "GPS version unavailable",
     "date": "2026-12-15",
     "source": "Alibaba"
+  },
+  "ap260c": {
+    "gps": "Optional",
+    "condition": "GPS and repeater functions reported",
+    "software": "Unverified",
+    "date": "2026-12-25"
+  },
+  "ap588c": {
+    "gps": "Optional",
+    "condition": "GPS and repeater functions reported",
+    "software": "Unverified",
+    "date": "2026-12-25"
   }
 };
