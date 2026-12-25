@@ -22,7 +22,7 @@ function priceAt(r,i){
 const inboxLink=()=>link('https://i.alibaba.com/message/messenger.htm','Open Alibaba Messenger')
 // A conversation can identify the model while the marketplace SKU is still ambiguous.
 // Keep these dated observations separate from prices for exact offers.
-const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7 and HP938 · Alibaba Messenger · Manual page read <time datetime="2026-12-25T05:10-06:00">Dec 25, 2026 at 5:10 AM CST</time></small>'
+const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7 and HP938 · Alibaba Messenger · Manual page read <time datetime="2026-12-25T09:08-06:00">Dec 25, 2026 at 9:08 AM CST</time></small>'
 const gpsReply = {
   date:'2026-12-25',
   capability:'The stock HP938 needs a network for location. Only Xinpoc can see the coordinates.',
@@ -35,6 +35,7 @@ function gpsUpdate(showEvidenceLink){
  return '<section class="gps-update" aria-label="Zhouxun GPS update">'+
   '<div class="gps-head"><strong>HP938 needs a network for location</strong><span>Supplier reply · '+note.date+'</span></div>'+
   '<p>Only Xinpoc can see the location on the stock HP938. '+esc(note.test)+'</p>'+
+  '<p><b>Engineering review pending</b> · Zhouxun will check offline GPS and live repeater control with its engineer. No test results or date yet.</p>'+
   '<p><b>R7</b> · We still need proof of an offline GPS fix, temporary channel selection and separate tone readback.</p>'+
   '<p><b>U.S. M9</b> · Zhouxun reports 5 W. The listing advertises 10 W. This model lacks onboard GPS.</p>'+
   '<details><summary>R7 and HP938 certification and pricing</summary><p>'+esc(note.grant)+' '+esc(note.quote)+'</p></details>'+
@@ -425,7 +426,7 @@ function bindHx(){
    if(/^https?:$/.test(loc.protocol))history.replaceState(null,'',loc)
   }else if(btn.id==='hx-export'){
    const data=[['Model','Single-unit catalog reference USD','Frequency evidence','GPS','4G in manufacturer catalog','Qualification note','Catalog source','Catalog observed','Dealer reference'],
-     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 25, 2026 at 5:10 AM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
+     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 25, 2026 at 9:08 AM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
    const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
