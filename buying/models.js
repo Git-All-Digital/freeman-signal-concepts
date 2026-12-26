@@ -47,7 +47,7 @@ const additions = {
     },
     "text": "Analog handheld with 199 channels, USB-C charging and one-button frequency pairing. Zhouxun proposed a GPS version.",
     "buying": "The public catalog shows $58 to $63 for one unit and lists 25 W. The supplier sheet lists 10 W. Pricing for the proposed GPS version is pending.",
-    "note": "During the APX4000 discussion, Zhouxun reported manual selection of saved GMRS repeaters and tones, with no automatic GPS switching. The reply did not name the model or rule out custom software.",
+    "note": "Zhouxun confirmed manual selection of saved GMRS repeaters and tones on the APX4000, R7 and HP938, with no automatic GPS switching as supplied. Support for custom software and its cost remain unconfirmed.",
     "sources": [
       [
         "Catalog and photo · HONGXUN",
