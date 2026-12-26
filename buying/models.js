@@ -1,6 +1,70 @@
-// Public model references, updated 20 Dec 2026. Reference keys are internal, not vendor SKUs.
+// Public model references, updated 25 Dec 2026. Reference keys are internal, not vendor SKUs.
 // Keep merchandise, one-unit freight and volume quotes separate. Missing prices stay null.
 const additions = {
+  "DR-550UV": {
+    "key": "dr-550uv",
+    "maker": "Kydera",
+    "variant": "Analog + DMR · Optional GPS",
+    "listing": "https://www.kydera.com/products-details/664.html",
+    "linkLabel": "Kydera product page",
+    "price": null,
+    "photo": "dr-550uv.jpg",
+    "bulkPricing": true,
+    "text": "Dual-band analog FM and DMR handheld with 4,000 channels in 16 zones. GPS is optional.",
+    "buying": "Kydera quoted $68 each at 100 and $62 at 500, both FOB. GPS inclusion, the delivered sample price, shipping and any engineering fees remain open.",
+    "note": "Kydera says the GPS version can use a preloaded list to select a nearby open repeater. Automatic selection of analog GMRS channels and tones, offline operation and support for our software still need verification.",
+    "sources": [
+      [
+        "Product and photo · Kydera",
+        "https://www.kydera.com/products-details/664.html"
+      ]
+    ],
+    "profile": [
+      "Direct",
+      "Analog + DMR",
+      "136-174 / 400-480 MHz",
+      "Range fits",
+      "Range fits",
+      "Optional"
+    ],
+    "lte": "Not listed",
+    "broadcast": "Unknown"
+  },
+  "APX4000": {
+    "key": "hx-apx4000",
+    "maker": "HONGXUN",
+    "variant": "Analog · GPS version proposed",
+    "listing": "http://www.hxkjradio.com/en/model?m=APX4000",
+    "linkLabel": "HONGXUN product page",
+    "price": null,
+    "photo": "hx-apx4000.jpg",
+    "manualUpdate": {
+      "source": "Alibaba",
+      "date": "2026-12-25",
+      "gps": "Optional",
+      "software": "Unverified",
+      "condition": "Manual selection reported"
+    },
+    "text": "Analog handheld with 199 channels, USB-C charging and one-button frequency pairing. Zhouxun proposed a GPS version.",
+    "buying": "The public catalog shows $58 to $63 for one unit and lists 25 W. The supplier sheet lists 10 W. Pricing for the proposed GPS version is pending.",
+    "note": "During the APX4000 discussion, Zhouxun reported manual selection of saved GMRS repeaters and tones, with no automatic GPS switching. The reply did not name the model or rule out custom software.",
+    "sources": [
+      [
+        "Catalog and photo · HONGXUN",
+        "http://www.hxkjradio.com/en/model?m=APX4000"
+      ]
+    ],
+    "profile": [
+      "Direct",
+      "Analog",
+      "136-174 / 240-260 / 350-390 / 400-520 MHz",
+      "Range fits",
+      "Range fits",
+      "Optional"
+    ],
+    "lte": "Not listed",
+    "broadcast": "Unknown"
+  },
   'IP-MX5': {
     maker:'Fujian Quansheng Electronics', variant:'GPS option', key:'ip-mx5', photo:'ip-mx5.jpg',
     listing:'https://www.alibaba.com/product-detail/QUANSHENG-IP-MX5-4G-PoC-Analog_1601941917515.html',

@@ -188,5 +188,17 @@ const factoryQuotes = {
     "software": "Not supported",
     "date": "2026-12-25",
     "access": "No third-party access"
+  },
+  "dr-550uv": {
+    "at100": 68,
+    "at100Terms": "FOB",
+    "at500": 62,
+    "at500Terms": "FOB",
+    "condition": "GPS build unconfirmed",
+    "software": "Unverified",
+    "gps": "Optional",
+    "at100Date": "2026-12-25",
+    "at500Date": "2026-12-25",
+    "date": "2026-12-25"
   }
 };

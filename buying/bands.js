@@ -31,7 +31,8 @@ Object.assign(profiles, {
 const supportedLTE = new Set(['IP-MX5','KG-V55','WT2','PO26601','LTE-DR880UV','HP938','HX T280','T88PLUS','BQ-889','HX T95','HX-K300s'])
 const fm = new Set(['IP-MX5','KG-V55','GMRS-PRO'])
 for(const [model,item] of Object.entries(additions))if(item.profile)profiles[model]=item.profile
-const quoteFor = r=>factoryQuotes[r[12]]
+// Manual supplier evidence can precede a priced factory listing. A verified quote takes priority.
+const quoteFor = r=>factoryQuotes[r[12]]||additions[r[1]]?.manualUpdate
 const isOriginal = r=>['ip-mx5','kg-v55','11728629855'].includes(r[12])
 const hasPrice = q=>q&&[q.sample,q.at100,q.at500,q.batchTotal,q.starting].some(v=>v>0)
 const quoteGroup = r=>{const q=quoteFor(r);return !q?'Listing only':q.closed?'Closed':q.date?'Reply received':'Awaiting reply'}
