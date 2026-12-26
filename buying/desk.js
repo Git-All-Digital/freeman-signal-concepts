@@ -22,9 +22,9 @@ function priceAt(r,i){
 const inboxLink=()=>link('https://i.alibaba.com/message/messenger.htm','Open Alibaba Messenger')
 // A conversation can identify the model while the marketplace SKU is still ambiguous.
 // Keep these dated observations separate from prices for exact offers.
-const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7, HP938 and APX4000 · Alibaba Messenger · Manual page read <time datetime="2026-12-25T21:48-06:00">Dec 25, 2026 at 9:48 PM CST</time></small>'
+const zhouxunReview = '<small class="manual-review">Zhouxun · M9, R7, HP938 and APX4000 · Alibaba Messenger · Manual page read <time datetime="2026-12-26T04:08-06:00">Dec 26, 2026 at 4:08 AM CST</time></small>'
 const gpsReply = {
-  date:'2026-12-25',
+  date:'2026-12-26',
   capability:'The R7, HP938 and APX4000 require manual repeater selection as supplied. The stock HP938 needs a network for location.',
   test:'Zhouxun says the radio can store repeater pairs and tones. An earlier offer of GPS access for an app test did not identify a model or confirm offline operation.',
   grant:'Zhouxun reports Part 90 only for the R7 and HP938. Neither has a confirmed Part 95E GMRS grant.',
@@ -35,6 +35,7 @@ function gpsUpdate(showEvidenceLink){
  return '<section class="gps-update" aria-label="Zhouxun GPS update">'+
   '<div class="gps-head"><strong>Offline repeater selection</strong><span>Supplier reply · '+note.date+'</span></div>'+
   '<p><b>Manual selection reported</b> · Zhouxun says you can select saved GMRS repeaters and tones manually on the R7, HP938 and APX4000. The stock radios cannot switch automatically by GPS.</p>'+
+  '<p><b>GPS demo</b> · Zhouxun says the receiving radio can display the other radio’s bearing, latitude and longitude. The demo model is unconfirmed.</p>'+
   '<p><b>Engineering follow-up</b> · The supplier is checking whether our software could use GPS to pick a preloaded channel. Feasibility and cost are still open.</p>'+
   '<p><b>Goal</b> · Our software should use GPS and a stored list to select a nearby GMRS repeater and its tones automatically, without a phone, SIM or internet.</p>'+
   '<p><b>HONGXUN APX4000</b> · Zhouxun proposed a GPS version. One-button frequency pairing does not establish automatic repeater selection. <a href="?q=APX4000">See radio</a></p>'+
@@ -428,7 +429,7 @@ function bindHx(){
    if(/^https?:$/.test(loc.protocol))history.replaceState(null,'',loc)
   }else if(btn.id==='hx-export'){
    const data=[['Model','Single-unit catalog reference USD','Frequency evidence','GPS','4G in manufacturer catalog','Qualification note','Catalog source','Catalog observed','Dealer reference'],
-     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 25, 2026 at 9:48 PM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
+     ...hxModels.map(([code,price,band,gps,note,tags])=>[code,price,band,gps,tags.split(' ').includes('4g')?'Listed':'Unverified',note+(['M9','HP938','R7'].includes(code)?' Zhouxun, Alibaba Messenger. Manual page read Dec 26, 2026 at 4:08 AM CST.':''),'HONGXUN / www.hxkjradio.com','2026-12-20',hxSources[code]?.[1]||''])]
    const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n')
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
