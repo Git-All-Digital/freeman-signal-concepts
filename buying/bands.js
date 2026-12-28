@@ -102,7 +102,7 @@ function bands(r) {
    note:[extra?.note||note,...supplierFeatures(q)].filter(Boolean).join(' · '), source:extra?.sources[0][1]|| source || r[13],
    service:certificate?'GMRS Part 95E · '+certificate+'. Marine Part 80 unverified.':q.gmrsGrant==='Supplier reports none'
      ?'Supplier reports no U.S. GMRS certification. Marine Part 80 unverified.'
-     :'U.S. GMRS and marine transmit approvals unverified.'
+     :extra?.grantNote||'U.S. GMRS and marine transmit approvals unverified.'
  }
 }
 function cat(r) {

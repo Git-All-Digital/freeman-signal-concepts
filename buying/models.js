@@ -231,34 +231,64 @@ Object.assign(additions, {
   "DR7610S": {
     "key": "dr7610s",
     "maker": "Covalue",
-    "variant": "UHF · full keypad",
-    "listing": "https://www.connectsystems.com/products/top/radios/CS7000_M17/DR7810S_series_Brochure.pdf",
-    "linkLabel": "Series brochure",
+    "variant": "UHF · half keypad",
+    "listing": "https://www.covalue.cn/product_detail/9.html",
+    "linkLabel": "Product page",
     "price": null,
     "photo": null,
-    "note": "The brochure covers separate VHF and UHF versions. The inquiry is for a UHF unit with GPS. A shared board with other brands has not been established.",
-    "text": "UHF · full keypad · Covalue",
-    "buying": "Verify the quoted build and applicable freight before ordering.",
+    "note": "GPS is optional. The D7 series also has a separate 136-174 MHz VHF version. Support for our software to select a nearby GMRS repeater and its tones from an offline list without a phone or SIM is unverified.",
+    "text": "UHF · half keypad · Covalue",
+    "buying": "Awaiting a quote for the most economical GPS model, including delivery for one sample, 100 and 500 units and any one-time engineering fee.",
     "sources": [
       [
-        "Series brochure",
-        "https://www.connectsystems.com/products/top/radios/CS7000_M17/DR7810S_series_Brochure.pdf"
-      ],
-      [
-        "Manufacturer",
-        "https://www.covalue.cn/"
+        "Covalue DR7610S product and photo",
+        "https://www.covalue.cn/product_detail/9.html"
       ]
     ],
     "profile": [
       "Direct",
       "Analog + DMR",
-      "400-527 MHz UHF option",
+      "400-512 MHz UHF option",
       "Range fits",
       "Outside range",
       "Optional"
     ],
     "lte": "Not listed",
-    "broadcast": "Unknown"
+    "broadcast": "Unknown",
+    "grantNote": "The supplied grants identify the DR7810S-2. GMRS Part 95E and marine Part 80 remain unverified for the DR7610S."
+  },
+  "DR7810S": {
+    "key": "dr7810s",
+    "maker": "Covalue",
+    "variant": "UHF · full keypad",
+    "listing": "https://www.covalue.cn/product_detail/8.html",
+    "linkLabel": "Product page",
+    "price": null,
+    "photo": null,
+    "note": "GPS is optional. The D7 series also has a separate 136-174 MHz VHF version. Support for our software to select a nearby GMRS repeater and its tones from an offline list without a phone or SIM is unverified.",
+    "text": "UHF · full keypad · Covalue",
+    "buying": "Awaiting a quote for the most economical GPS model, including delivery for one sample, 100 and 500 units and any one-time engineering fee.",
+    "sources": [
+      [
+        "Covalue DR7810S product and photo",
+        "https://www.covalue.cn/product_detail/8.html"
+      ],
+      [
+        "DR7810S-2 grant records",
+        "https://fccid.io/Y4GDR7810S2"
+      ]
+    ],
+    "profile": [
+      "Direct",
+      "Analog + DMR",
+      "400-512 MHz UHF option",
+      "Range fits",
+      "Outside range",
+      "Optional"
+    ],
+    "lte": "Not listed",
+    "broadcast": "Unknown",
+    "grantNote": "The DR7810S-2 grants under FCC ID Y4GDR7810S-2 list Parts 22 and 90 for UHF and Part 15C for 2.4 GHz. They do not show GMRS Part 95E. Marine Part 80 remains unverified."
   },
   "K52S": {
     "key": "k52s",

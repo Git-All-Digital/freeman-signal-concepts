@@ -51,7 +51,13 @@ const factoryQuotes = {
     "date": "2026-12-25",
     "access": "No third-party access"
   },
-  "dr7610s": {},
+  "dr7610s": {
+    "condition": "GPS price pending",
+    "software": "Unverified",
+    "gps": "Optional",
+    "gmrsGrant": "Unverified",
+    "date": "2026-12-28"
+  },
   "k52s": {
     "date": "2026-12-07",
     "condition": "U.S. version pending"
@@ -200,5 +206,12 @@ const factoryQuotes = {
     "at100Date": "2026-12-25",
     "at500Date": "2026-12-25",
     "date": "2026-12-25"
+  },
+  "dr7810s": {
+    "condition": "GPS price pending",
+    "software": "Unverified",
+    "gps": "Optional",
+    "gmrsGrant": "Unverified",
+    "date": "2026-12-28"
   }
 };
