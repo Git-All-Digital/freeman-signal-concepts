@@ -212,6 +212,8 @@ const factoryQuotes = {
     "software": "Unverified",
     "gps": "Optional",
     "gmrsGrant": "Unverified",
-    "date": "2026-12-28"
+    "date": "2026-12-30",
+    "moq": 200,
+    "moqBasis": "OEM"
   }
 };

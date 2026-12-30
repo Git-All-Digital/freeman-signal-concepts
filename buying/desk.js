@@ -75,11 +75,13 @@ function batchNotes(q,detail){
 function gloheRank(r){
  return r[12]==='ap200c'?'Lowest cost of the three GLOHE models':''
 }
-function missingPrice(r,q,fallback=q.closed?'N/A':'Pending'){
+function oemMinimum(q){return q?.moqBasis==='OEM'&&q.moq?'OEM minimum '+q.moq+' units':''}
+function missingPrice(r,q,fallback=q.closed?'N/A':'Pending',tier){
+ if(oemMinimum(q)&&tier>0&&[0,100,500][tier]<q.moq)return 'Below OEM min.'
  return r[0]==='GLOHE' && q?.software==='Not supported' ? 'Not quoted' : fallback
 }
 function extrasFor(q){
- const items=[q.sample&&q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?(q.deliveryBasis==='Sample'?'Sample arrival ':'Arrival ')+q.delivery:'',q.moq?'MOQ '+q.moq:'',stockNote(q),q.condition,q.access,q.ptt]
+ const items=[q.sample&&q.batchSize&&q.batchTotal?money(q.batchTotal)+' total for '+q.batchSize+(expired(q,'batch')?' · expired':''):'',q.starting?'From '+money(q.starting)+(expired(q,'starting')?' · expired':''):'',q.setup!=null?q.setup?'Setup '+money(q.setup):'No setup fee':'',q.annual!=null?q.annual?'Annual fee '+money(q.annual)+' per radio':'No annual fee':'',q.leadDays?q.leadDays+' days to ship':'',q.delivery?(q.deliveryBasis==='Sample'?'Sample arrival ':'Arrival ')+q.delivery:'',oemMinimum(q)||(q.moq?'MOQ '+q.moq:''),stockNote(q),q.condition,q.access,q.ptt]
  return items.filter(Boolean).join(' · ')
 }
 function tierNotes(q,i,full){
@@ -111,7 +113,7 @@ function factoryPrices(r,q,detail=false){
   }
   const p=priceAt(r,i),k=tierKeys[i],until=q[k+'Expires']||q.expires
   const note=detail&&p!=null?[q[k+'Date']?'Quoted '+q[k+'Date']:'',until?'Through '+until:''].filter(Boolean).join(' · '):''
-  return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':missingPrice(r,q))+'</span>':'<b>'+money(p)+'</b>'+noteLines([tierBasis(q,i),...tierNotes(q,i,detail)])}${note?'<small>'+note+'</small>':''}</div>`
+  return `<div><small>${label}</small>${p==null?'<span class="muted">'+(q[k]!=null?'Expired':missingPrice(r,q,undefined,i))+'</span>':'<b>'+money(p)+'</b>'+noteLines([tierBasis(q,i),...tierNotes(q,i,detail)])}${note?'<small>'+note+'</small>':''}</div>`
  })
  const extras=[gloheRank(r),extrasFor(q),r[12]==='dr-550uv'?'Kydera reports GPS selection from a stored list. Analog GMRS tones remain unverified.':''].filter(Boolean).join(' · ')
  return `<section class="quote${q.closed?' closed':''}">${factoryStatus(q)}${detail && ['108106108186','hx-apx4000'].includes(r[12]) && q.source==='Alibaba'?zhouxunReview:''}<div class="price">${cells.join('')}</div>
@@ -158,7 +160,7 @@ function go(i){
  if(/^https?:$/.test(loc.protocol)&&loc.href!==location.href)history.replaceState(null,'',loc)
  main.innerHTML=`<div class=line><span class=cap>Handheld sourcing</span><small>Supplier data · ${lastEvidence()} &nbsp; / &nbsp; USD</small></div>
   <div class="line heading"><h1>${['Radio catalog','Compare shortlist','Suppliers','Evidence library','API & costs'][i]}</h1>
-  ${i===0?'<a class="btn" href="catalog.csv?v=effe7f54c70836" download>Download CSV</a>':''}</div>`
+  ${i===0?'<a class="btn" href="catalog.csv?v=fd405934cdd874" download>Download CSV</a>':''}</div>`
  ;[catalog,compare,inbox,docs,api][i]()
  if(i===2 && previouslyViewed) checkSupplierRevision()
  window.scrollTo(0,0)
@@ -253,7 +255,7 @@ function compare(){
  <div class="tools"><button class="dark" onclick="go(0)">Browse catalog</button><button onclick="backup()">Export buying records</button><button onclick="print()">Print</button></div>
  <article class="scroll"><table><tr><th>Product</th><th>Features</th><th>Stage</th><th>Sample</th><th>100</th><th>500</th><th>Checks</th></tr>
  ${state.saved.map(bySku).filter(Boolean).map(r=>`<tr><td><button onclick="detail('${r[12]}')">${r[1]} · ${esc(r[2])}</button></td><td>${cat(r)}${coverage(r)}${quoteFor(r)?factoryStatus(quoteFor(r))+noteLines([gloheRank(r),quoteFor(r).condition,stockNote(quoteFor(r)),...supplierFeatures(quoteFor(r))].filter(Boolean)):''}</td><td>${esc(rec(r).stage)}</td>
- ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?missingPrice(r,quoteFor(r),'Pending'):money(p)+(quoteFor(r)?'<br>'+noteLines([tierBasis(quoteFor(r),i),...tierNotes(quoteFor(r),i,true)]):i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
+ ${[0,1,2].map(i=>{const p=perRadio(r,i);return '<td>'+(p==null?missingPrice(r,quoteFor(r),'Pending',i):money(p)+(quoteFor(r)?'<br>'+noteLines([tierBasis(quoteFor(r),i),...tierNotes(quoteFor(r),i,true)]):i===0?'<br><small>'+priceLabel(r)+'</small>':''))+'</td>'}).join('')}
  <td>${rec(r).checks.length} / ${checks.length}</td></tr>`).join('')}</table>
  ${state.saved.length?'':'<p>Your shortlist is empty.</p>'}</article>
  <small>Records stay in this browser. Export includes all reviewed variants and notes.</small>`
@@ -297,7 +299,7 @@ function supplierCell(r,q,index){
  const key=batch?'batch':tier
  const price=batch?q.batchTotal:priceAt(r,index)
  if(!price || expired(q,key)){
-  const label=(batch||q[tier]!=null)?'Expired':missingPrice(r,q)
+  const label=(batch||q[tier]!=null)?'Expired':missingPrice(r,q,undefined,index)
   return '<td>'+label+'</td>'
  }
  const basis=batch?'For '+q.batchSize+' units':tierBasis(q,index)
@@ -353,7 +355,7 @@ function summaryRows(){
  <div class="tools"><a href="?factory=Alibaba+Messenger">Alibaba replies</a><a href="?factory=Email+replies">Email replies</a><a href="?q=Covalue">Compare Covalue keypads</a><a href="?q=GLOHE">Compare three GLOHE radios</a></div>
  <small>USD per radio unless a batch size is shown. Each price has its own quote date.</small>
  <table><thead><tr><th>Model and supplier</th><th>Latest evidence</th><th>Sample</th><th>100 each</th><th>500 each</th><th>GPS software</th></tr></thead><tbody>
- ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)||r[0]==='Covalue'?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${r[12]==='108106108186'?'<small>U.S. model update · 5 W · Dec 25</small>':''}${noteLines(q.closed?['Closed']:[gloheRank(r),stockNote(q),q.condition||(!q.stock&&q.ptt),q.volumeBasis==='Hardware only'&&'Volume quotes cover hardware only'].filter(Boolean))}</td>
+ ${list.map(r=>{const q=quoteFor(r);return `<tr><td><button onclick="detail('${r[12]}')">${r[1]}</button><small>${esc(r[1]==='LTE-DR880UV'?'Kydera':short(r))}${hasSeller(r)||r[0]==='Covalue'?' · '+esc(r[2]):''}</small></td><td>${q.date||'Pending'}${q.date?'<small>'+channel(q)+'</small>':''}${r[12]==='108106108186'?'<small>U.S. model update · 5 W · Dec 25</small>':''}${noteLines(q.closed?['Closed']:[gloheRank(r),stockNote(q),oemMinimum(q),q.condition||(!q.stock&&q.ptt),q.volumeBasis==='Hardware only'&&'Volume quotes cover hardware only'].filter(Boolean))}</td>
  ${tierKeys.map((_,i)=>supplierCell(r,q,i)).join('')}<td>${q.software||'Unverified'}${noteLines([r[0]==='Covalue'&&q.gps==='Optional'?'GPS optional':'',r[12]==='dr-550uv'?'GPS selection reported. Analog tones unverified.':'',q.access,...supplierFeatures(q),q.gmrsGrant==='Supplier reports none'&&'Supplier reports no GMRS certification'].filter(Boolean))}</td></tr>`}).join('')}</tbody></table></article>`
 }
 function inbox(){
@@ -441,7 +443,7 @@ function bindHx(){
 }
 
 function docs(){
- main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=effe7f54c70836" download>Download all ${rows.length} options</a></p>
+ main.innerHTML+=hxPanel()+`<article><h3>Product records</h3><p><a href="catalog.csv?v=fd405934cdd874" download>Download all ${rows.length} options</a></p>
  Open a model for photos, buying notes, feature sources and available supplier videos.</article>
  <article><h3>Certification references</h3><div class="tools">
  ${link('https://fccid.io/2AN96PO26601','Feijie PO26601 grants and manual')}

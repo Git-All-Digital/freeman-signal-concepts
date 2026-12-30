@@ -267,7 +267,7 @@ Object.assign(additions, {
     "photo": null,
     "note": "GPS is optional. The D7 series also has a separate 136-174 MHz VHF version. Support for our software to select a nearby GMRS repeater and its tones from an offline list without a phone or SIM is unverified.",
     "text": "UHF · full keypad · Covalue",
-    "buying": "Awaiting a quote for the most economical GPS model, including delivery for one sample, 100 and 500 units and any one-time engineering fee.",
+    "buying": "OEM orders start at 200 units. No delivered prices yet for a sample, 100 units or 500 units. One-time engineering costs remain unconfirmed.",
     "sources": [
       [
         "Covalue DR7810S product and photo",
